@@ -4,7 +4,7 @@ import { ExternalIcon, usePageTitle } from '../components/Layout.jsx'
 import { StatusBadges } from '../components/SpeciesCard.jsx'
 import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
-import { GROUP_ICONS } from '../species.js'
+import { GROUP_ICONS, IUCN_LABELS } from '../species.js'
 import NotFound from './NotFound.jsx'
 import PhotoFrame from '../components/PhotoFrame.jsx'
 import { ReadMore, Skeleton } from '../components/Bits.jsx'
@@ -89,6 +89,24 @@ export default function SpeciesPage() {
             </p>
           </section>
 
+          {item.sections?.length > 0 && (
+            <section className="panel field-notes">
+              <h2>{t('speciesPage.fieldNotes')}</h2>
+              {item.sections.map((section) => (
+                <details key={section.id} className="note-section" open={section.id === item.sections[0].id}>
+                  <summary>{section.label}</summary>
+                  <p>{section.text}</p>
+                </details>
+              ))}
+              <p className="attribution">
+                {t('speciesPage.sectionsSource')}{' '}
+                <a href={item.description.url} target="_blank" rel="noreferrer">“{item.description.title}”</a>
+                {' · '}
+                <a href={item.description.licenseUrl} target="_blank" rel="noreferrer">{item.description.license}</a>
+              </p>
+            </section>
+          )}
+
           <section className="panel">
             <h2>{t('speciesPage.whereTitle')}</h2>
             <SpeciesWhere item={item} states={states} />
@@ -125,7 +143,13 @@ export default function SpeciesPage() {
           <section className="panel facts">
             <h2>{t('speciesPage.status')}</h2>
             <dl>
-              <div><dt>IUCN</dt><dd>{c.iucnLabel || t('speciesPage.notAssessed')}</dd></div>
+              <div>
+                <dt>IUCN</dt>
+                <dd>
+                  {c.iucnLabel || t('speciesPage.notAssessed')}
+                  {c.iucnOther && <span className="status-dispute">{t('speciesPage.iucnDispute', { other: IUCN_LABELS[c.iucnOther] || c.iucnOther })}</span>}
+                </dd>
+              </div>
               <div><dt>{t('speciesPage.esa')}</dt><dd>{c.esa || t('speciesPage.notListed')}</dd></div>
               {c.state && <div><dt>{t('speciesPage.stateList')}</dt><dd>{c.state.status} <span className="muted">({c.state.authority})</span></dd></div>}
             </dl>

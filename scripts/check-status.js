@@ -29,8 +29,15 @@ for (const record of records) {
   const ours = record.conservation.iucn
   if (!values.length || !ours) continue
   compared += 1
-  if (!values.includes(ours)) {
-    disagreements.push({ name: record.name, slug: record.slug, inaturalist: ours, wikidata: values.join('/'), threatened: record.conservation.threatened })
+  const other = values.includes(ours) ? '' : values.join('/')
+  if (other) {
+    disagreements.push({ name: record.name, slug: record.slug, inaturalist: ours, wikidata: other, threatened: record.conservation.threatened })
+  }
+  // Recorded on the species page as "sources disagree", so neither value is presented as certain.
+  if ((record.conservation.iucnOther || '') !== other) {
+    if (other) record.conservation.iucnOther = other
+    else delete record.conservation.iucnOther
+    await writeJson(`public/data/species/${record.slug}.json`, record)
   }
 }
 disagreements.sort((a, b) => Number(b.threatened) - Number(a.threatened))

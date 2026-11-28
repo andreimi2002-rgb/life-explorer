@@ -8,6 +8,7 @@ import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import { normalizeText } from '../search.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
 import { Skeleton } from '../components/Bits.jsx'
+import { RandomButton } from '../components/Discover.jsx'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -107,6 +108,7 @@ export default function ParksPage() {
         <>
           <PageHeader kicker={active.name} title={t('parks.title', { state: active.name })}>
             <p className="page-lead">{t('parks.lead')}</p>
+            <div className="header-actions"><RandomButton kind="park" label={t('daily.randomPark')} /></div>
           </PageHeader>
           <div className="section-inner section-tight">
             <ParksExplorer state={active} />

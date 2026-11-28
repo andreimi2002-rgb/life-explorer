@@ -70,5 +70,34 @@ for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states'))
   }
 }
 await writeJson('public/data/featured.json', featured)
+
+// "Of the day" pools: shuffled once with a fixed seed, so day N shows item N (no repeats for a year).
+function shuffled(list, seed = 20261129) {
+  const out = [...list]
+  let state = seed
+  const random = () => ((state = (state * 1664525 + 1013904223) % 4294967296) / 4294967296)
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+const daily = { generatedAt: featured.generatedAt, species: [], parks: [] }
+for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states')).catch(() => [])) {
+  try {
+    const { species } = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'states', stateId, 'species.json'), 'utf8'))
+    daily.species.push(...species
+      .filter((item) => item.thumb && item.establishment !== 'introduced')
+      .slice(0, 365)
+      .map(({ slug, name, scientificName, group, kind, thumb, iucn, esa, threatened, establishment, dangerous }) => ({ slug, name, scientificName, group, kind, thumb, iucn, esa, threatened, establishment, dangerous })))
+    const { parks } = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'states', stateId, 'parks.json'), 'utf8'))
+    daily.parks.push(...parks.filter((park) => park.thumb))
+  } catch {
+    // state without data yet
+  }
+}
+daily.species = shuffled(daily.species)
+daily.parks = shuffled(daily.parks, 7)
+await writeJson('public/data/daily.json', daily)
 console.log(`Featured: ${featured.species.length} animals, ${featured.parks.length} parks`)
 console.log(`Search index: ${items.length} items`)

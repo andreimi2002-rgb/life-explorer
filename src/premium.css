@@ -160,3 +160,26 @@ main > * { animation: page-in 0.45s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Field notes (Wikipedia sections) and status dispute ---------- */
+.note-section { border-top: 1px solid var(--hairline); }
+.note-section:first-of-type { border-top: 0; }
+.note-section summary { cursor: pointer; list-style: none; padding: 14px 0; font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--forest-dark); display: flex; justify-content: space-between; align-items: center; }
+.note-section summary::after { content: '+'; font-family: var(--sans); font-weight: 400; font-size: 22px; color: var(--muted); transition: transform 0.3s var(--ease); }
+.note-section[open] summary::after { transform: rotate(45deg); }
+.note-section p { margin: 0 0 16px; color: var(--ink-soft); animation: rise 0.35s var(--ease) both; }
+.status-dispute { display: block; margin-top: 4px; font-size: 13px; color: #8c2b1c; }
+
+/* ---------- Of the day and random ---------- */
+.of-the-day { padding-bottom: 8px; }
+.otd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; margin-top: 6px; align-items: start; }
+.otd-item { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.otd-item > a { width: 100%; }
+.otd-title { font-size: clamp(26px, 3.4vw, 34px); margin: 0; }
+.otd-item .species-card-photo { aspect-ratio: 16 / 10; }
+.random-button { cursor: pointer; font: inherit; font-weight: 700; }
+.random-button span { display: inline-block; transition: transform 0.5s var(--ease); }
+.random-button:hover span { transform: rotate(180deg); }
+.random-button:disabled { opacity: 0.6; cursor: progress; }
+.header-actions { margin-top: 18px; }
+@media (max-width: 760px) { .otd-grid { grid-template-columns: 1fr; } }

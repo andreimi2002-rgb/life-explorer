@@ -7,6 +7,7 @@ import ParkCard from '../components/ParkCard.jsx'
 import SpeciesCard from '../components/SpeciesCard.jsx'
 import { t } from '../i18n.js'
 import SearchBox from '../components/SearchBox.jsx'
+import OfTheDay from '../components/Discover.jsx'
 
 function StateGrid() {
   const { status, states, error } = useStates()
@@ -95,6 +96,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <OfTheDay />
 
       <Featured />
 

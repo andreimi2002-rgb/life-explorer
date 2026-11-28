@@ -8,6 +8,7 @@ import { normalizeText } from '../search.js'
 import { GROUP_ICONS, KINDS, countKinds, groupBy, kindOfGroup } from '../species.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
 import { Skeleton } from '../components/Bits.jsx'
+import { RandomButton } from '../components/Discover.jsx'
 
 const PAGE = 60
 
@@ -214,6 +215,7 @@ export default function SpeciesListPage() {
         <>
           <PageHeader kicker={active.name} title={t('species.titleState', { state: active.name })}>
             <p className="page-lead">{t('species.lead')}</p>
+            <div className="header-actions"><RandomButton kind="species" label={t('daily.randomAnimal')} /></div>
           </PageHeader>
           <div className="section-inner section-tight">
             <SpeciesExplorer state={active} />
