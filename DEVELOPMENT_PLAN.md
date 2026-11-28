@@ -23,13 +23,23 @@ Road Trip America integration.
 
 ## Next session (agreed 2026-11-29)
 
-1. **Missing invertebrate groups (Florida):** flies and mosquitoes (Diptera); other arthropods (horseshoe crab, centipedes, millipedes, ticks); worms and leeches; sponges; comb jellies; lacewings and antlions; cockroaches and termites; mayflies, earwigs, sea squirts. Owner rule: **max 10 species per new group, or 5 where there is little data.** Then `npm run data:all`.
+**Part 1 — Florida complete**
+1. **Missing invertebrate groups:** flies and mosquitoes (Diptera); other arthropods (horseshoe crab, centipedes, millipedes, ticks); worms and leeches; sponges; comb jellies; lacewings and antlions; cockroaches and termites; mayflies, earwigs, sea squirts. Owner rule: **max 10 species per new group, or 5 where there is little data.** Then `npm run data:all`.
 2. **Marine protected areas:** add PAD-US marine units (Florida Keys National Marine Sanctuary, aquatic preserves) so offshore fish get a "where to see it".
 3. **"Where in the state" for species seen in no park:** a county map from GBIF, so every species has a place.
 4. **Dark mode:** same palette, automatic (system setting) plus a toggle in the header.
+
+**Part 2 — Ready for many states**
+
 5. **Multi-state species:** build-species merges `states` into existing species files instead of replacing them; species page shows one tab per state and a U.S. map of the states where it occurs.
 6. **Labels:** "Endemic to <state>" (iNaturalist endemic), "<state> specialty" (the state holds most U.S. observations, from GBIF), "Only in <state> in the atlas so far" (clearly labelled as partial).
-7. **Second state: Georgia** (neighbour, many shared species, Okefenokee): add to scripts/states.js (iNaturalist place, GADM id), curation file, then `npm run data:all -- --state=ga`, check, preview.
+7. **One command per state:** `npm run state -- --state=georgia` (or several: `--state=georgia,alabama,south-carolina`, run one after another, resumable, can run overnight). It finds the state ids by itself (iNaturalist place, GADM, Census FIPS), runs parks → species → links → sections → status check → search, marks the state "Available" on Home, and writes a one-page report: new parks and species, species shared with existing states, exclusions and why, and what to check by hand (missing photos, status disagreements).
+
+**Part 3 — Second state**
+
+8. **Georgia** (neighbour, many shared species, Okefenokee), built with the command from step 7; check the report, then update the preview.
+
+Notes: neighbouring states add relatively few new species; western states (Texas, Arizona, California), Hawaii and Alaska add many — the automation matters most there.
 
 ## Data commands
 
