@@ -1,14 +1,7 @@
 const INATURALIST_API = 'https://api.inaturalist.org/v1'
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
-const PHOTO_LICENSES = new Set([
-  'cc0',
-  'cc-by',
-  'cc-by-sa',
-  'cc-by-nc',
-  'cc-by-nc-sa',
-  'cc-by-nd',
-  'cc-by-nc-nd',
-])
+// Only licences that allow reuse without non-commercial or no-derivatives limits.
+const PHOTO_LICENSES = new Set(['cc0', 'cc-by', 'cc-by-sa'])
 const REJECTED_IMAGE_NAME = /\b(map|range|distribution|skull|fossil|diagram|cladogram|phylogen|skeleton|bone|reconstruction|illustration|artwork)\b/i
 
 async function readResponse(response, source) {

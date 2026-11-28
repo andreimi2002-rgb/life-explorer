@@ -89,9 +89,9 @@ test('loadSpeciesDetail includes attribution and license for a matching CC photo
       preferred_common_name: 'Gray Wolf',
       default_photo: {
         id: 12,
-        license_code: 'cc-by-nc',
+        license_code: 'cc-by',
         medium_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/12/medium.jpg',
-        attribution: 'Photo by Alex (CC BY-NC)',
+        attribution: 'Photo by Alex (CC BY)',
       },
     },
   ]
@@ -101,9 +101,9 @@ test('loadSpeciesDetail includes attribution and license for a matching CC photo
   assert.deepEqual(detail.photo, {
     url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/12/medium.jpg',
     pageUrl: 'https://www.inaturalist.org/photos/12',
-    attribution: 'Photo by Alex (CC BY-NC)',
-    license: 'CC-BY-NC',
-    licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/',
+    attribution: 'Photo by Alex (CC BY)',
+    license: 'CC-BY',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     source: 'iNaturalist',
     subjectName: '',
     representative: false,
@@ -135,9 +135,9 @@ test('loadSpeciesDetail shows the exact tiger taxon photo with attribution and l
           preferred_common_name: 'Tiger',
           default_photo: {
             id: 13207883,
-            license_code: 'cc-by-nc',
+            license_code: 'cc-by',
             medium_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/13207883/medium.jpg',
-            attribution: 'Photo by contributor (CC BY-NC)',
+            attribution: 'Photo by contributor (CC BY)',
           },
         }],
       })
@@ -150,8 +150,8 @@ test('loadSpeciesDetail shows the exact tiger taxon photo with attribution and l
 
   assert.equal(detail.preferredCommonName, 'Tiger')
   assert.equal(detail.photo.url, 'https://inaturalist-open-data.s3.amazonaws.com/photos/13207883/medium.jpg')
-  assert.equal(detail.photo.license, 'CC-BY-NC')
-  assert.equal(detail.photo.attribution, 'Photo by contributor (CC BY-NC)')
+  assert.equal(detail.photo.license, 'CC-BY')
+  assert.equal(detail.photo.attribution, 'Photo by contributor (CC BY)')
   assert.equal(detail.photo.source, 'iNaturalist')
 })
 

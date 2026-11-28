@@ -231,3 +231,54 @@ test('resolvePhoto returns the no-photo fallback when a taxon has no verified im
   assert.equal(result.photo, null)
   assert.equal(result.photoError, '')
 })
+
+test('resolvePhoto rejects non-commercial and no-derivatives iNaturalist licences', async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(input)
+    if (url.pathname.endsWith('/taxa')) {
+      return response({
+        results: [{
+          id: 41,
+          name: 'Alligator mississippiensis',
+          rank: 'species',
+          default_photo: {
+            id: 1,
+            license_code: 'cc-by-nc',
+            attribution: 'Photo by A (CC BY-NC)',
+            url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg',
+          },
+        }],
+      })
+    }
+    if (url.pathname.endsWith('/observations')) {
+      assert.equal(url.searchParams.get('photo_license'), 'cc0,cc-by,cc-by-sa')
+      return response({
+        results: [{
+          taxon: { name: 'Alligator mississippiensis' },
+          photos: [
+            {
+              id: 2,
+              license_code: 'cc-by-nd',
+              attribution: 'Photo by B (CC BY-ND)',
+              url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/2/medium.jpg',
+            },
+            {
+              id: 3,
+              license_code: 'cc0',
+              attribution: 'Photo by C (CC0)',
+              url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/3/medium.jpg',
+            },
+          ],
+        }],
+      })
+    }
+    throw new Error(`Unexpected request: ${url}`)
+  }
+
+  const result = await resolvePhoto(
+    { key: 2440, canonicalName: 'Alligator mississippiensis', rank: 'SPECIES' },
+    { fetchImpl },
+  )
+  assert.equal(result.photo.pageUrl, 'https://www.inaturalist.org/photos/3')
+  assert.equal(result.photo.license, 'CC0')
+})
