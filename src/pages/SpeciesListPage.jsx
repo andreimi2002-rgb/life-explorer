@@ -70,6 +70,10 @@ function SpeciesExplorer({ state }) {
   const dangerous = params.get('dangerous') === '1'
   const view = params.get('view') || (group ? 'family' : 'list')
   const sort = params.get('sort') || 'known'
+  const parkSlug = params.get('park') || ''
+  const parksData = useData(`states/${state.id}/parks.json`)
+  const parkData = useData(parkSlug ? `parks/${parkSlug}.json` : 'states.json')
+  const parkSet = useMemo(() => (parkSlug && parkData.data?.wildlife ? new Set(parkData.data.wildlife.species.map((entry) => entry.slug)) : null), [parkSlug, parkData.data])
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params)
@@ -84,6 +88,7 @@ function SpeciesExplorer({ state }) {
   const filtered = useMemo(() => {
     const terms = normalizeText(text).split(' ').filter(Boolean)
     const list = all.filter((item) => (
+      (!parkSlug || (parkSet && parkSet.has(item.slug))) &&
       (!group || item.group === group) &&
       (!threatened || (item.threatened && item.establishment !== 'introduced')) &&
       (!dangerous || item.dangerous) &&
@@ -91,7 +96,7 @@ function SpeciesExplorer({ state }) {
       terms.every((term) => normalizeText(`${item.name} ${item.scientificName}`).includes(term))
     ))
     return sort === 'az' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list
-  }, [all, group, threatened, dangerous, origin, text, sort])
+  }, [all, group, threatened, dangerous, origin, text, sort, parkSlug, parkSet])
 
   if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
@@ -120,6 +125,15 @@ function SpeciesExplorer({ state }) {
               <option value="">{t('species.originAll')}</option>
               <option value="native">{t('species.native')}</option>
               <option value="introduced">{t('species.introduced')}</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>{t('species.filterPark')}</span>
+            <select value={parkSlug} onChange={(event) => setParam('park', event.target.value)}>
+              <option value="">{t('species.parkAll')}</option>
+              {(parksData.data?.parks || []).filter((park) => park.speciesCount).sort((a, b) => a.name.localeCompare(b.name)).map((park) => (
+                <option key={park.slug} value={park.slug}>{park.name}</option>
+              ))}
             </select>
           </label>
           <label className="check">

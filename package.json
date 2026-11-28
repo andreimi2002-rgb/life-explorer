@@ -11,7 +11,9 @@
     "coverage": "node scripts/coverage.js",
     "data:parks": "node scripts/build-parks.js",
     "data:search": "node scripts/build-search.js",
-    "data:species": "node scripts/build-species.js"
+    "data:species": "node scripts/build-species.js",
+    "data:links": "node scripts/build-links.js",
+    "data:all": "npm run data:parks -- --state=fl && npm run data:species -- --state=fl && npm run data:links -- --state=fl && npm run data:search"
   },
   "dependencies": {
     "maplibre-gl": "^6.20.0",

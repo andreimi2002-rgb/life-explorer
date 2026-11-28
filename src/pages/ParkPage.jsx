@@ -1,10 +1,11 @@
 import React, { Suspense, lazy } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ExternalIcon, PendingNotice, usePageTitle } from '../components/Layout.jsx'
+import { ExternalIcon, usePageTitle } from '../components/Layout.jsx'
 import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
 import { PARK_TYPE_COLORS, formatAcres } from '../parks.js'
 import NotFound from './NotFound.jsx'
+import ParkWildlife from '../components/ParkWildlife.jsx'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -107,7 +108,7 @@ export default function ParkPage() {
 
           <section className="panel">
             <h2>{t('park.wildlifeTitle')}</h2>
-            <PendingNotice>{t('park.wildlifePending')}</PendingNotice>
+            <ParkWildlife park={park} />
           </section>
 
           {morePhotos.length > 0 && (

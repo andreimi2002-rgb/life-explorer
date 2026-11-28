@@ -18,7 +18,7 @@ export function StatusBadges({ item, full = false }) {
   return badges.length ? <span className="badge-row">{badges}</span> : null
 }
 
-export default function SpeciesCard({ item }) {
+export default function SpeciesCard({ item, note = '' }) {
   return (
     <Link className="species-card" to={`/species/${item.slug}`}>
       <div className="species-card-photo">
@@ -30,6 +30,7 @@ export default function SpeciesCard({ item }) {
         <h3>{item.name}</h3>
         <p className="scientific">{item.scientificName}</p>
         <StatusBadges item={item} />
+        {note && <p className="card-note">{note}</p>}
         {item.thumb && <p className="park-card-credit">{item.thumb.attribution} · {item.thumb.license}</p>}
       </div>
     </Link>

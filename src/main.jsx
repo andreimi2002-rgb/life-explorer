@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound.jsx'
 import './styles.css'
 import './components.css'
 import './species.css'
+import './links.css'
 
 function App() {
   return (

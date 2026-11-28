@@ -33,3 +33,23 @@ test('mergeGeometries and bbox combine parts', () => {
 test('distanceKm is about 111 km per degree of latitude', () => {
   assert.ok(Math.abs(distanceKm([-81, 27], [-81, 28]) - 111.2) < 0.5)
 })
+
+test('toQueryWkt simplifies, orients counter-clockwise and stays short', async () => {
+  const { toQueryWkt, simplifyRing } = await import('./geo.js')
+  const clockwise = [[0, 0], [0, 1], [0.5, 1.0001], [1, 1], [1, 0], [0, 0]]
+  assert.equal(simplifyRing(clockwise, 0.001).length, 5)
+  const wkt = toQueryWkt({ type: 'Polygon', coordinates: [clockwise] })
+  assert.match(wkt, /^POLYGON\(\(0\.0000 0\.0000,1\.0000 0\.0000,/)
+  const many = Array.from({ length: 4000 }, (_, i) => [Math.cos(i / 637) + Math.random() * 1e-3, Math.sin(i / 637)])
+  many.push(many[0])
+  assert.ok(toQueryWkt({ type: 'Polygon', coordinates: [many] }, { maxLength: 3000 }).length <= 3000)
+})
+
+test('toQueryPolygons never returns a self-intersecting ring', async () => {
+  const { toQueryPolygons, ringSelfIntersects } = await import('./geo.js')
+  const bowtie = [[0, 0], [2, 2], [2, 0], [0, 2], [0, 0]]
+  assert.equal(ringSelfIntersects(bowtie), true)
+  const [wkt] = toQueryPolygons({ type: 'Polygon', coordinates: [bowtie] })
+  const ring = wkt.slice(9, -2).split(',').map((pair) => pair.split(' ').map(Number))
+  assert.equal(ringSelfIntersects(ring), false)
+})

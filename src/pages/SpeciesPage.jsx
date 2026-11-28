@@ -1,11 +1,12 @@
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ExternalIcon, PendingNotice, usePageTitle } from '../components/Layout.jsx'
+import { ExternalIcon, usePageTitle } from '../components/Layout.jsx'
 import { StatusBadges } from '../components/SpeciesCard.jsx'
 import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
 import { GROUP_ICONS } from '../species.js'
 import NotFound from './NotFound.jsx'
+import SpeciesWhere from '../components/SpeciesWhere.jsx'
 
 function PhotoFigure({ photo, alt, className = '' }) {
   return (
@@ -88,7 +89,7 @@ export default function SpeciesPage() {
 
           <section className="panel">
             <h2>{t('speciesPage.whereTitle')}</h2>
-            <PendingNotice>{t('speciesPage.wherePending')}</PendingNotice>
+            <SpeciesWhere item={item} states={states} />
           </section>
 
           {morePhotos.length > 0 && (
