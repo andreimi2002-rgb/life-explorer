@@ -111,8 +111,10 @@ O specie are o singură pagină, oricâte state ar acoperi. Același aligator ap
 în Florida, Georgia, Texas etc.
 
 ### Date, împărțite ca să rămână rapide la scara întregii Americi
+(Notă M1: folderul e `public/data/`, ca Vite să publice fișierele împreună cu
+site-ul.)
 ```
-data/
+public/data/
   states.json                      lista statelor (Florida activ, restul „în curând”)
   states/fl/parks.json             parcurile statului (rezumat, fără granițe)
   states/fl/species.json           speciile statului (rezumat: nume, grupă, poză mică, statut)
