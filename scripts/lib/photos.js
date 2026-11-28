@@ -43,13 +43,13 @@ function htmlToText(value = '') {
     .trim()
 }
 
-function hasUsefulImageName(filename) {
+export function hasUsefulImageName(filename) {
   return typeof filename === 'string' &&
     !/\.svgz?$/i.test(filename) &&
     !REJECTED_IMAGE_NAME.test(filename.replace(/[_-]+/g, ' '))
 }
 
-function isAcceptedCommonsLicense(name = '') {
+export function isAcceptedCommonsLicense(name = '') {
   return /^(?:CC0(?:\s|$)|CC BY(?:-SA)?(?:\s|$)|Public domain(?:\s|$))/i.test(name.trim())
 }
 
@@ -79,7 +79,11 @@ export async function loadCommonsPhoto(image, { signal, fetchImpl }) {
   const page = Object.values(pages).find((candidate) =>
     Array.isArray(candidate.imageinfo) && candidate.imageinfo.length > 0,
   )
-  const info = page?.imageinfo?.[0]
+  return commonsPhotoFromInfo(page?.imageinfo?.[0])
+}
+
+/** A Commons imageinfo entry (iiprop=url|extmetadata) → photo, or null unless author and licence are acceptable. */
+export function commonsPhotoFromInfo(info) {
   const metadata = info?.extmetadata
   const license = htmlToText(metadata?.LicenseShortName?.value)
   const attribution = htmlToText(metadata?.Artist?.value)
@@ -110,7 +114,7 @@ export async function loadCommonsPhoto(image, { signal, fetchImpl }) {
   }
 }
 
-function licensedINaturalistPhoto(photo, photoTaxon, requestedTaxon) {
+export function licensedINaturalistPhoto(photo, photoTaxon, requestedTaxon) {
   if (
     !photo ||
     typeof photo.attribution !== 'string' ||

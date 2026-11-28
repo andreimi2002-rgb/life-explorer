@@ -9,10 +9,10 @@ takes the state as a parameter, and nothing in the code is specific to Florida.
 |---|---|---|
 | M0 Audit | `docs/AUDIT.md`: what to keep, adapt and remove | Done, approved 2026-11-28 |
 | M1 Cleanup and rebrand | Out-of-scope features removed, data modules moved to `scripts/lib`, licence rule fixed, routes, field-guide design, i18n-ready text | Done |
-| M2 Florida parks | PAD-US + NPS + Wikipedia → `public/data/states/fl/parks.json` and `parks/*.json`; park list with filters and map, park pages, local search | In review: 191 parks; 41 still without a photo; activity filter only once more parks have activity data |
-| M3 Florida vertebrates | iNaturalist → species snapshot; species list and pages; species in search; report of species missing a photo or description (target: 0 without a photo) | Next |
+| M2 Florida parks | PAD-US + NPS + Wikipedia → `public/data/states/fl/parks.json` and `parks/*.json`; park list with filters and map, park pages, local search | Done: 191 parks; 41 still without a photo; activity filter only once more parks have activity data |
+| M3 Florida vertebrates | iNaturalist → species snapshot; species list and pages; species in search; report of species missing a photo or description (target: 0 without a photo) | In review: 1,179 species, all with photo and verified description; best known first |
 | M4 Species ↔ park | Links with monthly seasonality; cross sections on park and species pages; extended description panel | |
-| M5 Whitelisted invertebrates | Same quality rules | |
+| M5 Invertebrates | Known groups first (butterflies, dragonflies, crabs, shells, corals, jellyfish, notable spiders); very large groups (e.g. beetles, moths) capped at ~20–30 best-documented species | |
 | M6 Polish | Global search, filters, mobile performance, sources page, manual check of ~20 species and ~10 parks | |
 
 Later: other states, plants, more invertebrates, Romanian translation,
@@ -21,6 +21,8 @@ Road Trip America integration.
 ## Data commands
 
 - `npm run data:parks -- --state=fl`: parks (needs `NPS_API_KEY` in `.env`). Re-runs use `.cache/`; add `--refresh` to download again.
+- `npm run data:species -- --state=fl [--group=birds]`: species from iNaturalist + Wikipedia. Groups and thresholds in `scripts/groups.js` (`limit` caps a large group). Dangerous-animal notes in `scripts/curation/dangerous.json`. Report: `reports/species-<state>.json`.
+- Species rules: ≥10 research-grade observations in the state, a Wikipedia article verified through Wikidata (iNaturalist ID, scientific name, renamed genus, exact English title, or the binomial in the opening lines), and an open-licence photo. Hybrids and domestic animals are left out. Default order everywhere: prominence (state observations, article size, global observations).
 - `npm run data:search`: rebuilds the search index from every published state.
 - Park rules: a park is published only with a verified Wikipedia article (name + location) or as an NPS unit; museums and areas under 10 acres are left out. Manual fixes go in `scripts/curation/<state>.json`. The report is in `reports/parks-<state>.json`.
 

@@ -18,9 +18,9 @@ export const SOURCES = [
   {
     name: 'iNaturalist',
     url: 'https://www.inaturalist.org',
-    use: 'Research-grade observations by state and park; licensed photos',
+    use: 'Research-grade observations by state, classification, conservation status, origin and open-licence photos',
     licence: 'Observations CC0 / CC BY; photos per photo licence',
-    status: 'planned',
+    status: 'active',
   },
   {
     name: 'GBIF',

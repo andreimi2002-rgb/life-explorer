@@ -1,31 +1,8 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
-import { ExternalIcon, PendingNotice, usePageTitle } from '../components/Layout.jsx'
+import { ExternalIcon, usePageTitle } from '../components/Layout.jsx'
 import { t } from '../i18n.js'
 import { SOURCES } from '../sources.js'
 import { PageHeader } from './StatePage.jsx'
-
-export function SpeciesListPage() {
-  usePageTitle(t('species.title'))
-  return (
-    <>
-      <PageHeader title={t('species.title')} />
-      <div className="section-inner section">
-        <PendingNotice>{t('species.pending')}</PendingNotice>
-      </div>
-    </>
-  )
-}
-
-export function SpeciesPage() {
-  usePageTitle(t('nav.species'))
-  return (
-    <div className="section-inner section">
-      <PendingNotice>{t('speciesPage.pending')}</PendingNotice>
-      <Link className="text-link" to="/">← {t('common.back')}</Link>
-    </div>
-  )
-}
 
 export function SourcesPage() {
   usePageTitle(t('sources.title'))

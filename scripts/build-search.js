@@ -18,6 +18,23 @@ for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states'))
   } catch {
     continue
   }
+  try {
+    const speciesData = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'states', stateId, 'species.json'), 'utf8'))
+    const labels = Object.fromEntries(speciesData.groups.map((group) => [group.id, group.label]))
+    for (const item of speciesData.species) {
+      if (seen.has(`species:${item.slug}`)) continue
+      seen.add(`species:${item.slug}`)
+      items.push({
+        kind: 'species',
+        name: item.name,
+        scientificName: item.scientificName,
+        slug: item.slug,
+        detail: `${labels[item.group] || item.group} · ${item.scientificName}`,
+      })
+    }
+  } catch {
+    // no species published for this state yet
+  }
   for (const park of data.parks) {
     if (seen.has(`park:${park.slug}`)) continue
     seen.add(`park:${park.slug}`)

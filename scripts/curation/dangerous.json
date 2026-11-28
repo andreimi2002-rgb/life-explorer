@@ -1,0 +1,28 @@
+{
+  "_about": "Animals shown with a 'Potentially dangerous' note. Each rule matches a taxon name (species, genus or family) anywhere in a species' classification. Reasons are short, factual and avoid exaggeration. Valid for every state.",
+  "rules": [
+    { "taxon": "Alligatoridae", "reason": "Large predator; can attack people and pets near water." },
+    { "taxon": "Crocodylidae", "reason": "Large predator; keep your distance." },
+    { "taxon": "Viperidae", "reason": "Venomous snake; bites need emergency care." },
+    { "taxon": "Elapidae", "reason": "Venomous snake; bites need emergency care." },
+    { "taxon": "Chelydridae", "reason": "Powerful bite; do not handle." },
+    { "taxon": "Rhinella marina", "reason": "Toxic skin secretions; can kill pets that bite it." },
+    { "taxon": "Ursus americanus", "reason": "Large mammal; usually avoids people, but never approach or feed it." },
+    { "taxon": "Puma concolor", "reason": "Large predator; attacks on people are extremely rare." },
+    { "taxon": "Canis latrans", "reason": "Wild predator; can be a threat to small pets." },
+    { "taxon": "Pterois", "reason": "Venomous spines; painful stings." },
+    { "taxon": "Scorpaenidae", "reason": "Venomous spines; painful stings." },
+    { "taxon": "Dasyatidae", "reason": "Venomous tail spine; shuffle your feet in shallow water." },
+    { "taxon": "Urotrygonidae", "reason": "Venomous tail spine; shuffle your feet in shallow water." },
+    { "taxon": "Gymnuridae", "reason": "Venomous tail spine." },
+    { "taxon": "Aetobatidae", "reason": "Venomous tail spine." },
+    { "taxon": "Muraenidae", "reason": "Can bite if disturbed." },
+    { "taxon": "Sphyraena barracuda", "reason": "Can bite; incidents are rare." },
+    { "taxon": "Galeocerdo cuvier", "reason": "Large shark; involved in serious bites." },
+    { "taxon": "Carcharodon carcharias", "reason": "Large shark; involved in serious bites." },
+    { "taxon": "Carcharhinus leucas", "reason": "Large shark; enters shallow and brackish water." },
+    { "taxon": "Carcharhinus limbatus", "reason": "Common near beaches; most Florida shark bites involve this species." },
+    { "taxon": "Sphyrna mokarran", "reason": "Large shark; keep your distance." },
+    { "taxon": "Electrophorus", "reason": "Strong electric shock." }
+  ]
+}

@@ -1,7 +1,7 @@
 // Per-state settings for the data scripts. Add a state here (plus an optional
 // curation file in scripts/curation/<id>.json) to build it; no code changes.
 export const STATES = {
-  fl: { code: 'FL', fips: '12', name: 'Florida', slug: 'florida' },
+  fl: { code: 'FL', fips: '12', name: 'Florida', slug: 'florida', inaturalistPlaceId: 21 },
 }
 
 export function getState(id) {

@@ -10,6 +10,7 @@ import { getJson, loadEnv, parseArgs, ROOT, writeJson } from './lib/http.js'
 import { loadCommonsPhoto } from './lib/photos.js'
 import { cleanName, slugify } from './lib/text.js'
 import { getImageCandidate } from './lib/wikipedia.js'
+import { fetchWikipediaPages as fetchPages } from './lib/wiki.js'
 import { getState } from './states.js'
 
 const PADUS = 'https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
@@ -167,32 +168,6 @@ function npsDetails(park) {
   }
 }
 
-// English Wikipedia pages for many titles, 20 per request (Action API), redirects followed.
-async function fetchWikipediaPages(titles, refresh) {
-  const pages = new Map()
-  const unique = [...new Set(titles)]
-  for (let i = 0; i < unique.length; i += 20) {
-    const batch = unique.slice(i, i + 20)
-    const url = new URL(WIKI_API)
-    url.search = new URLSearchParams({
-      action: 'query', format: 'json', formatversion: '2', redirects: '1',
-      prop: 'extracts|coordinates|pageimages|pageprops|info', exintro: '1', explaintext: '1', exlimit: '20', colimit: 'max', pilimit: 'max',
-      piprop: 'original', ppprop: 'wikibase_item|disambiguation', inprop: 'url', titles: batch.join('|'),
-    })
-    const data = await getJson(url, { group: 'wikipedia', refresh, ...WIKIMEDIA })
-    const rename = new Map()
-    for (const step of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) rename.set(step.from, step.to)
-    const byTitle = new Map((data.query?.pages || []).map((page) => [page.title, page]))
-    for (const title of batch) {
-      let current = title
-      for (let hops = 0; rename.has(current) && hops < 3; hops += 1) current = rename.get(current)
-      const page = byTitle.get(current)
-      if (page && !page.missing) pages.set(title, page)
-    }
-  }
-  return pages
-}
-
 function wikipediaFor(page, center, box, { name = '', stateName = '' } = {}) {
   if (!page) return { match: null, reason: 'no article' }
   if (page.pageprops && 'disambiguation' in page.pageprops) return { match: null, reason: 'disambiguation page' }
@@ -303,7 +278,7 @@ export async function buildParks({ stateId, refresh = false }) {
   }
 
   const titles = [...groups.keys()].map((name) => curation.wikipediaTitle?.[name] || name)
-  const wikiPages = await fetchWikipediaPages(titles, refresh)
+  const wikiPages = await fetchPages(titles, { refresh })
   console.log(`Wikipedia: ${wikiPages.size} of ${titles.length} names have an article (location still to verify)`)
   // Fallback for names without a verified article: a Wikipedia search, still checked by name and location.
   const prepared = new Map()
@@ -315,7 +290,7 @@ export async function buildParks({ stateId, refresh = false }) {
     let wiki = wikipediaFor(wikiPages.get(title), center, bbox(geometry), { name, stateName: state.name })
     if (!wiki.match && !curation.wikipediaTitle?.[name]) {
       const candidates = await searchWikipedia(name, state.name, refresh)
-      const found = candidates.length ? await fetchWikipediaPages(candidates, refresh) : new Map()
+      const found = candidates.length ? await fetchPages(candidates, { refresh }) : new Map()
       for (const candidate of candidates) {
         const attempt = wikipediaFor(found.get(candidate), center, bbox(geometry))
         if (attempt.match) { wiki = attempt; break }

@@ -1,0 +1,192 @@
+import React, { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { usePageTitle } from '../components/Layout.jsx'
+import SpeciesCard from '../components/SpeciesCard.jsx'
+import { useData } from '../data.js'
+import { t } from '../i18n.js'
+import { normalizeText } from '../search.js'
+import { GROUP_ICONS, groupBy } from '../species.js'
+import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+
+const PAGE = 60
+
+function CardGrid({ items }) {
+  return (
+    <ul className="species-grid">
+      {items.map((item) => <li key={item.slug}><SpeciesCard item={item} /></li>)}
+    </ul>
+  )
+}
+
+function FamilyView({ items }) {
+  const families = useMemo(() => groupBy(items, 'family'), [items])
+  return families.map((family) => (
+    <section key={family.id} className="family-block">
+      <h3 className="family-title">
+        {family.common || family.name}
+        {family.common && <span className="scientific">{family.name}</span>}
+        <span className="family-count">{family.items.length}</span>
+      </h3>
+      <CardGrid items={family.items} />
+    </section>
+  ))
+}
+
+function TreeView({ items }) {
+  const orders = useMemo(() => groupBy(items, 'order'), [items])
+  return (
+    <div className="tree">
+      {orders.map((order) => (
+        <details key={order.id} className="tree-order">
+          <summary>
+            <strong>{order.common || order.name}</strong>
+            {order.common && <span className="scientific">{order.name}</span>}
+            <span className="family-count">{order.items.length}</span>
+          </summary>
+          {groupBy(order.items, 'family').map((family) => (
+            <details key={family.id} className="tree-family">
+              <summary>
+                {family.common || family.name}
+                {family.common && <span className="scientific">{family.name}</span>}
+                <span className="family-count">{family.items.length}</span>
+              </summary>
+              <CardGrid items={family.items} />
+            </details>
+          ))}
+        </details>
+      ))}
+    </div>
+  )
+}
+
+function SpeciesExplorer({ state }) {
+  const { status, data, error } = useData(`states/${state.id}/species.json`)
+  const [params, setParams] = useSearchParams()
+  const [shown, setShown] = useState(PAGE)
+  const group = params.get('group') || ''
+  const text = params.get('q') || ''
+  const origin = params.get('origin') || ''
+  const threatened = params.get('threatened') === '1'
+  const dangerous = params.get('dangerous') === '1'
+  const view = params.get('view') || (group ? 'family' : 'list')
+  const sort = params.get('sort') || 'known'
+
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+    setShown(PAGE)
+  }
+
+  const all = data?.species || []
+  const counts = useMemo(() => Object.fromEntries((data?.groups || []).map((item) => [item.id, all.filter((s) => s.group === item.id).length])), [data, all])
+  const filtered = useMemo(() => {
+    const terms = normalizeText(text).split(' ').filter(Boolean)
+    const list = all.filter((item) => (
+      (!group || item.group === group) &&
+      (!threatened || (item.threatened && item.establishment !== 'introduced')) &&
+      (!dangerous || item.dangerous) &&
+      (!origin || (origin === 'native' ? ['native', 'endemic'].includes(item.establishment) : item.establishment === origin)) &&
+      terms.every((term) => normalizeText(`${item.name} ${item.scientificName}`).includes(term))
+    ))
+    return sort === 'az' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list
+  }, [all, group, threatened, dangerous, origin, text, sort])
+
+  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'error') return <p className="error-text" role="alert">{error}</p>
+
+  return (
+    <>
+      <div className="filters">
+        <div className="chip-row" role="group" aria-label={t('species.filterGroup')}>
+          <button type="button" className={`chip ${!group ? 'is-active' : ''}`} aria-pressed={!group} onClick={() => setParam('group', '')}>
+            {t('parks.allTypes')} <span>{all.length}</span>
+          </button>
+          {data.groups.filter((item) => counts[item.id]).map((item) => (
+            <button key={item.id} type="button" className={`chip ${group === item.id ? 'is-active' : ''}`} aria-pressed={group === item.id} onClick={() => setParam('group', group === item.id ? '' : item.id)}>
+              <span className="chip-icon" aria-hidden="true">{GROUP_ICONS[item.id]}</span>{t(`group.${item.id}`)} <span>{counts[item.id]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="filter-row">
+          <label className="field">
+            <span>{t('parks.filterName')}</span>
+            <input type="search" value={text} placeholder={t('species.filterNamePlaceholder')} onChange={(event) => setParam('q', event.target.value)} />
+          </label>
+          <label className="field">
+            <span>{t('species.filterOrigin')}</span>
+            <select value={origin} onChange={(event) => setParam('origin', event.target.value)}>
+              <option value="">{t('species.originAll')}</option>
+              <option value="native">{t('species.native')}</option>
+              <option value="introduced">{t('species.introduced')}</option>
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={threatened} onChange={(event) => setParam('threatened', event.target.checked ? '1' : '')} />
+            {t('species.filterThreatened')}
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={dangerous} onChange={(event) => setParam('dangerous', event.target.checked ? '1' : '')} />
+            {t('species.filterDangerous')}
+          </label>
+          <div className="view-toggle" role="group" aria-label={t('parks.view')}>
+            {['list', 'family', 'tree'].map((key) => (
+              <button key={key} type="button" aria-pressed={view === key} className={view === key ? 'is-active' : ''} onClick={() => setParam('view', key)}>
+                {t(`species.view.${key}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="result-line">
+          <p className="result-count" role="status">{t('species.count', { n: filtered.length })}</p>
+          {view === 'list' && (
+            <label className="sort-field">
+              {t('species.sort')}{' '}
+              <select value={sort} onChange={(event) => setParam('sort', event.target.value === 'known' ? '' : event.target.value)}>
+                <option value="known">{t('species.sortKnown')}</option>
+                <option value="az">{t('species.sortAz')}</option>
+              </select>
+            </label>
+          )}
+        </div>
+      </div>
+
+      {filtered.length === 0 && <p className="empty-note">{t('species.none')}</p>}
+      {view === 'family' && <FamilyView items={filtered} />}
+      {view === 'tree' && <TreeView items={filtered} />}
+      {view === 'list' && (
+        <>
+          <CardGrid items={filtered.slice(0, shown)} />
+          {shown < filtered.length && (
+            <div className="more-row">
+              <button type="button" className="button-ghost" onClick={() => setShown(shown + PAGE)}>
+                {t('species.showMore', { n: Math.min(PAGE, filtered.length - shown) })}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      <p className="data-note">{t('species.dataNote', { date: data.generatedAt })}</p>
+    </>
+  )
+}
+
+export default function SpeciesListPage() {
+  const { state } = useStateBySlug()
+  usePageTitle(state ? t('species.titleState', { state: state.name }) : t('species.title'))
+  return (
+    <StateGate>
+      {(active) => (
+        <>
+          <PageHeader kicker={active.name} title={t('species.titleState', { state: active.name })}>
+            <p className="page-lead">{t('species.lead')}</p>
+          </PageHeader>
+          <div className="section-inner section-tight">
+            <SpeciesExplorer state={active} />
+          </div>
+        </>
+      )}
+    </StateGate>
+  )
+}

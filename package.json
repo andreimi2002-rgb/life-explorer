@@ -10,7 +10,8 @@
     "test": "node --test",
     "coverage": "node scripts/coverage.js",
     "data:parks": "node scripts/build-parks.js",
-    "data:search": "node scripts/build-search.js"
+    "data:search": "node scripts/build-search.js",
+    "data:species": "node scripts/build-species.js"
   },
   "dependencies": {
     "maplibre-gl": "^6.20.0",

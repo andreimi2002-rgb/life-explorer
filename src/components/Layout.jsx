@@ -77,7 +77,7 @@ export default function Layout() {
   const nav = [
     [`/states/${ACTIVE_STATE.slug}`, t('nav.states')],
     [`/states/${ACTIVE_STATE.slug}/parks`, t('nav.parks')],
-    ['/species', t('nav.species')],
+    [`/states/${ACTIVE_STATE.slug}/species`, t('nav.species')],
     ['/sources', t('nav.sources')],
   ]
 

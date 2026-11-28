@@ -6,6 +6,8 @@ import { t } from '../i18n.js'
 import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import NotFound from './NotFound.jsx'
 import ParkCard from '../components/ParkCard.jsx'
+import SpeciesCard from '../components/SpeciesCard.jsx'
+import { GROUP_ICONS } from '../species.js'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -90,6 +92,66 @@ function StateParks({ state }) {
   )
 }
 
+function SpeciesShelf({ title, lead, items, link, linkLabel }) {
+  if (!items.length) return null
+  return (
+    <>
+      <div className="section-head">
+        <div>
+          <h2>{title}</h2>
+          {lead && <p className="section-lead">{lead}</p>}
+        </div>
+        <Link className="text-link" to={link}>{linkLabel} →</Link>
+      </div>
+      <ul className="species-grid">
+        {items.map((item) => <li key={item.slug}><SpeciesCard item={item} /></li>)}
+      </ul>
+    </>
+  )
+}
+
+function StateWildlife({ state }) {
+  const { status, data, error } = useData(`states/${state.id}/species.json`)
+  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'error') return <PendingNotice>{t('state.speciesPending', { state: state.name })}</PendingNotice>
+  const species = data.species
+  const base = `/states/${state.slug}/species`
+  return (
+    <>
+      <div className="stat-row">
+        <div className="stat-tile stat-total">
+          <span className="stat-number">{species.length.toLocaleString('en-US')}</span>
+          <span className="stat-label">{t('state.statSpecies')}</span>
+        </div>
+        {data.groups.map((group) => {
+          const n = species.filter((item) => item.group === group.id).length
+          return n ? (
+            <Link key={group.id} className="stat-tile" to={`${base}?group=${group.id}`}>
+              <span className="stat-number">{n}</span>
+              <span className="stat-label">{GROUP_ICONS[group.id]} {t(`group.${group.id}`)}</span>
+            </Link>
+          ) : null
+        })}
+      </div>
+      <SpeciesShelf title={t('state.topSpecies')} items={species.slice(0, 8)} link={base} linkLabel={t('state.viewSpecies')} />
+      <SpeciesShelf
+        title={t('state.protectedTitle')}
+        lead={t('state.protectedLead')}
+        items={species.filter((item) => item.threatened && item.establishment !== 'introduced').slice(0, 8)}
+        link={`${base}?threatened=1`}
+        linkLabel={t('state.viewAll')}
+      />
+      <SpeciesShelf
+        title={t('state.invasiveTitle')}
+        lead={t('state.invasiveLead')}
+        items={species.filter((item) => item.establishment === 'introduced').slice(0, 8)}
+        link={`${base}?origin=introduced`}
+        linkLabel={t('state.viewAll')}
+      />
+    </>
+  )
+}
+
 export default function StatePage() {
   const { state } = useStateBySlug()
   usePageTitle(state?.name)
@@ -104,15 +166,9 @@ export default function StatePage() {
             <h2 className="section-title">{t('state.parksTitle')}</h2>
             <StateParks state={active} />
           </div>
-          <div className="section-inner section state-sections">
-            <section className="panel">
-              <h2>{t('state.speciesTitle')}</h2>
-              <PendingNotice>{t('state.speciesPending', { state: active.name })}</PendingNotice>
-            </section>
-            <section className="panel">
-              <h2>{t('state.invasiveTitle')}</h2>
-              <PendingNotice>{t('state.invasivePending')}</PendingNotice>
-            </section>
+          <div className="section-inner section-tight">
+            <h2 className="section-title">{t('state.speciesTitle')}</h2>
+            <StateWildlife state={active} />
           </div>
         </>
       )}
