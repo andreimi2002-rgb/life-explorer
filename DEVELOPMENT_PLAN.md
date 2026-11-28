@@ -20,6 +20,17 @@ Done: **Animal of the day** and **Park of the day** (one a day from shuffled poo
 Later: other states, plants, more invertebrates, Romanian translation,
 Road Trip America integration.
 
+
+## Next session (agreed 2026-11-29)
+
+1. **Missing invertebrate groups (Florida):** flies and mosquitoes (Diptera); other arthropods (horseshoe crab, centipedes, millipedes, ticks); worms and leeches; sponges; comb jellies; lacewings and antlions; cockroaches and termites; mayflies, earwigs, sea squirts. Owner rule: **max 10 species per new group, or 5 where there is little data.** Then `npm run data:all`.
+2. **Marine protected areas:** add PAD-US marine units (Florida Keys National Marine Sanctuary, aquatic preserves) so offshore fish get a "where to see it".
+3. **"Where in the state" for species seen in no park:** a county map from GBIF, so every species has a place.
+4. **Dark mode:** same palette, automatic (system setting) plus a toggle in the header.
+5. **Multi-state species:** build-species merges `states` into existing species files instead of replacing them; species page shows one tab per state and a U.S. map of the states where it occurs.
+6. **Labels:** "Endemic to <state>" (iNaturalist endemic), "<state> specialty" (the state holds most U.S. observations, from GBIF), "Only in <state> in the atlas so far" (clearly labelled as partial).
+7. **Second state: Georgia** (neighbour, many shared species, Okefenokee): add to scripts/states.js (iNaturalist place, GADM id), curation file, then `npm run data:all -- --state=ga`, check, preview.
+
 ## Data commands
 
 - `npm run data:parks -- --state=fl`: parks (needs `NPS_API_KEY` in `.env`). Re-runs use `.cache/`; add `--refresh` to download again.
