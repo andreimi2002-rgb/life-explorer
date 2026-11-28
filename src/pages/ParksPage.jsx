@@ -1,0 +1,117 @@
+import React, { Suspense, lazy, useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { usePageTitle } from '../components/Layout.jsx'
+import { useData } from '../data.js'
+import { t } from '../i18n.js'
+import ParkCard from '../components/ParkCard.jsx'
+import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
+import { normalizeText } from '../search.js'
+import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+
+const MapView = lazy(() => import('../components/MapView.jsx'))
+
+function ParksExplorer({ state }) {
+  const { status, data, error } = useData(`states/${state.id}/parks.json`)
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const type = params.get('type') || ''
+  const county = params.get('county') || ''
+  const text = params.get('q') || ''
+  const view = params.get('view') === 'map' ? 'map' : 'list'
+
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
+
+  const parks = data?.parks || []
+  const counties = useMemo(() => [...new Set(parks.flatMap((park) => park.counties))].sort(), [parks])
+  const typeCounts = useMemo(() => Object.fromEntries(PARK_TYPE_ORDER.map((key) => [key, parks.filter((park) => park.type === key).length])), [parks])
+  const filtered = useMemo(() => {
+    const terms = normalizeText(text).split(' ').filter(Boolean)
+    return parks.filter((park) => (
+      (!type || park.type === type) &&
+      (!county || park.counties.includes(county)) &&
+      terms.every((term) => normalizeText(park.name).includes(term))
+    ))
+  }, [parks, type, county, text])
+
+  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'error') return <p className="error-text" role="alert">{error}</p>
+
+  return (
+    <>
+      <div className="filters">
+        <div className="chip-row" role="group" aria-label={t('parks.filterType')}>
+          <button type="button" className={`chip ${!type ? 'is-active' : ''}`} aria-pressed={!type} onClick={() => setParam('type', '')}>
+            {t('parks.allTypes')} <span>{parks.length}</span>
+          </button>
+          {PARK_TYPE_ORDER.filter((key) => typeCounts[key]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`chip ${type === key ? 'is-active' : ''}`}
+              aria-pressed={type === key}
+              style={{ '--type-color': PARK_TYPE_COLORS[key] }}
+              onClick={() => setParam('type', type === key ? '' : key)}
+            >
+              <i className="chip-dot" aria-hidden="true" />{t(`parkType.${key}`)} <span>{typeCounts[key]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="filter-row">
+          <label className="field">
+            <span>{t('parks.filterName')}</span>
+            <input type="search" value={text} placeholder={t('parks.filterNamePlaceholder')} onChange={(event) => setParam('q', event.target.value)} />
+          </label>
+          <label className="field">
+            <span>{t('parks.filterCounty')}</span>
+            <select value={county} onChange={(event) => setParam('county', event.target.value)}>
+              <option value="">{t('parks.allCounties')}</option>
+              {counties.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+          <div className="view-toggle" role="group" aria-label={t('parks.view')}>
+            <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'is-active' : ''} onClick={() => setParam('view', '')}>{t('parks.viewList')}</button>
+            <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'is-active' : ''} onClick={() => setParam('view', 'map')}>{t('parks.viewMap')}</button>
+          </div>
+        </div>
+        <p className="result-count" role="status">{t('parks.count', { n: filtered.length })}</p>
+      </div>
+
+      {view === 'map' ? (
+        <Suspense fallback={<div className="map-loading">{t('common.loading')}</div>}>
+          <MapView parks={filtered} height={560} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
+        </Suspense>
+      ) : filtered.length ? (
+        <ul className="park-grid">
+          {filtered.map((park) => <li key={park.slug}><ParkCard park={park} /></li>)}
+        </ul>
+      ) : (
+        <p className="empty-note">{t('parks.none')}</p>
+      )}
+      <p className="data-note">{t('parks.dataNote', { date: data.generatedAt })}</p>
+    </>
+  )
+}
+
+export default function ParksPage() {
+  const { state } = useStateBySlug()
+  usePageTitle(state ? t('parks.title', { state: state.name }) : '')
+  return (
+    <StateGate>
+      {(active) => (
+        <>
+          <PageHeader kicker={active.name} title={t('parks.title', { state: active.name })}>
+            <p className="page-lead">{t('parks.lead')}</p>
+          </PageHeader>
+          <div className="section-inner section-tight">
+            <ParksExplorer state={active} />
+          </div>
+        </>
+      )}
+    </StateGate>
+  )
+}

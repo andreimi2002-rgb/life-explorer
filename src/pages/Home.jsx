@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ACTIVE_STATE, TopoLines, usePageTitle } from '../components/Layout.jsx'
 import { useStates } from '../data.js'
 import { t } from '../i18n.js'
+import SearchBox from '../components/SearchBox.jsx'
 
 function StateGrid() {
   const { status, states, error } = useStates()
@@ -50,6 +51,7 @@ export default function Home() {
             <em>{t('home.title.em')}</em>
           </h1>
           <p className="hero-lead">{t('home.lead')}</p>
+          <SearchBox variant="hero" />
           <div className="hero-actions">
             <Link className="button-primary" to={`/states/${ACTIVE_STATE.slug}`}>
               {t('home.cta.state', { state: ACTIVE_STATE.name })} →

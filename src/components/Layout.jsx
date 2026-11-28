@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE } from '../config.js'
 import { t } from '../i18n.js'
 import { SOURCES } from '../sources.js'
+import SearchBox from './SearchBox.jsx'
 
 export const ACTIVE_STATE = { slug: 'florida', name: 'Florida' }
 
@@ -93,6 +94,7 @@ export default function Layout() {
               <span className="brand-rest">{SITE.nameRest}</span>
             </span>
           </Link>
+          {pathname !== '/' && <SearchBox variant="header" />}
           <button
             type="button"
             className="menu-toggle"

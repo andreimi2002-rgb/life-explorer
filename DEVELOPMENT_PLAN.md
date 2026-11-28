@@ -8,15 +8,21 @@ takes the state as a parameter, and nothing in the code is specific to Florida.
 | Milestone | Content | Status |
 |---|---|---|
 | M0 Audit | `docs/AUDIT.md`: what to keep, adapt and remove | Done, approved 2026-11-28 |
-| M1 Cleanup and rebrand | Out-of-scope features removed, data modules moved to `scripts/lib`, licence rule fixed, routes, field-guide design, i18n-ready text | In review |
-| M2 Florida parks | PAD-US + NPS → `public/data/states/fl/parks.json` and `parks/*.json`; park list, map and park pages | Next |
-| M3 Florida vertebrates | iNaturalist → species snapshot; species list and pages; report of species missing a photo or description (target: 0 without a photo) | |
+| M1 Cleanup and rebrand | Out-of-scope features removed, data modules moved to `scripts/lib`, licence rule fixed, routes, field-guide design, i18n-ready text | Done |
+| M2 Florida parks | PAD-US + NPS + Wikipedia → `public/data/states/fl/parks.json` and `parks/*.json`; park list with filters and map, park pages, local search | In review: 191 parks; 41 still without a photo; activity filter only once more parks have activity data |
+| M3 Florida vertebrates | iNaturalist → species snapshot; species list and pages; species in search; report of species missing a photo or description (target: 0 without a photo) | Next |
 | M4 Species ↔ park | Links with monthly seasonality; cross sections on park and species pages; extended description panel | |
 | M5 Whitelisted invertebrates | Same quality rules | |
 | M6 Polish | Global search, filters, mobile performance, sources page, manual check of ~20 species and ~10 parks | |
 
 Later: other states, plants, more invertebrates, Romanian translation,
 Road Trip America integration.
+
+## Data commands
+
+- `npm run data:parks -- --state=fl`: parks (needs `NPS_API_KEY` in `.env`). Re-runs use `.cache/`; add `--refresh` to download again.
+- `npm run data:search`: rebuilds the search index from every published state.
+- Park rules: a park is published only with a verified Wikipedia article (name + location) or as an NPS unit; museums and areas under 10 acres are left out. Manual fixes go in `scripts/curation/<state>.json`. The report is in `reports/parks-<state>.json`.
 
 ## Workflow
 

@@ -4,9 +4,12 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import StatePage from './pages/StatePage.jsx'
-import { ParkPage, ParksPage, SourcesPage, SpeciesListPage, SpeciesPage } from './pages/OtherPages.jsx'
+import { SourcesPage, SpeciesListPage, SpeciesPage } from './pages/OtherPages.jsx'
+import ParksPage from './pages/ParksPage.jsx'
+import ParkPage from './pages/ParkPage.jsx'
 import NotFound from './pages/NotFound.jsx'
 import './styles.css'
+import './components.css'
 
 function App() {
   return (

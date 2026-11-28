@@ -3,24 +3,7 @@ import { Link } from 'react-router-dom'
 import { ExternalIcon, PendingNotice, usePageTitle } from '../components/Layout.jsx'
 import { t } from '../i18n.js'
 import { SOURCES } from '../sources.js'
-import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
-
-export function ParksPage() {
-  const { state } = useStateBySlug()
-  usePageTitle(state ? t('parks.title', { state: state.name }) : '')
-  return (
-    <StateGate>
-      {(active) => (
-        <>
-          <PageHeader kicker={active.name} title={t('parks.title', { state: active.name })} />
-          <div className="section-inner section">
-            <PendingNotice>{t('parks.pending')}</PendingNotice>
-          </div>
-        </>
-      )}
-    </StateGate>
-  )
-}
+import { PageHeader } from './StatePage.jsx'
 
 export function SpeciesListPage() {
   usePageTitle(t('species.title'))
@@ -31,16 +14,6 @@ export function SpeciesListPage() {
         <PendingNotice>{t('species.pending')}</PendingNotice>
       </div>
     </>
-  )
-}
-
-export function ParkPage() {
-  usePageTitle(t('nav.parks'))
-  return (
-    <div className="section-inner section">
-      <PendingNotice>{t('park.pending')}</PendingNotice>
-      <Link className="text-link" to="/">← {t('common.back')}</Link>
-    </div>
   )
 }
 
