@@ -1,0 +1,13 @@
+{
+  "_about": "Manual corrections for Florida parks. merge: PAD-US unit name -> the park it belongs to. exclude: unit names to leave out (Beker: land parcel with no public park identity). wikipediaTitle: park name -> exact English Wikipedia title when it differs from the name.",
+  "merge": {
+    "Everglades National Park Expansion": "Everglades National Park",
+    "Big Cypress National Preserve Addition": "Big Cypress National Preserve",
+    "Pinhook Purchase Unit": "Osceola National Forest",
+    "Nekoosa Purchase Unit": "Osceola National Forest"
+  },
+  "exclude": [
+    "Beker"
+  ],
+  "wikipediaTitle": {}
+}

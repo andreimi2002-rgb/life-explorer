@@ -282,3 +282,19 @@ test('resolvePhoto rejects non-commercial and no-derivatives iNaturalist licence
   assert.equal(result.photo.pageUrl, 'https://www.inaturalist.org/photos/3')
   assert.equal(result.photo.license, 'CC0')
 })
+
+test('resolvePhoto accepts a Commons licence link given as http://', async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(input)
+    if (url.hostname === 'commons.wikimedia.org') {
+      return commonsResponse({ license: 'CC0', licenseUrl: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en' })
+    }
+    throw new Error(`Unexpected request: ${url}`)
+  }
+  const result = await resolvePhoto(
+    { key: 1, canonicalName: 'Trichechus manatus', rank: 'SPECIES' },
+    { wikipedia: { image: { filename: 'Animal.jpg' } }, fetchImpl },
+  )
+  assert.equal(result.photo.licenseUrl, 'https://creativecommons.org/publicdomain/zero/1.0/deed.en')
+  assert.equal(result.photo.source, 'Wikimedia Commons')
+})

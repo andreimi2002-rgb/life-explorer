@@ -53,7 +53,7 @@ function isAcceptedCommonsLicense(name = '') {
   return /^(?:CC0(?:\s|$)|CC BY(?:-SA)?(?:\s|$)|Public domain(?:\s|$))/i.test(name.trim())
 }
 
-async function loadCommonsPhoto(image, { signal, fetchImpl }) {
+export async function loadCommonsPhoto(image, { signal, fetchImpl }) {
   if (!image?.filename || !hasUsefulImageName(image.filename)) return null
 
   const url = new URL(COMMONS_API)
@@ -83,7 +83,8 @@ async function loadCommonsPhoto(image, { signal, fetchImpl }) {
   const metadata = info?.extmetadata
   const license = htmlToText(metadata?.LicenseShortName?.value)
   const attribution = htmlToText(metadata?.Artist?.value)
-  const licenseUrl = getSafeImageUrl(metadata?.LicenseUrl?.value, new Set([
+  // Commons often gives licence links as http://; the same page is served over https.
+  const licenseUrl = getSafeImageUrl(String(metadata?.LicenseUrl?.value || '').replace(/^http:\/\//, 'https://'), new Set([
     'creativecommons.org',
   ]))
   const photoUrl = getSafeImageUrl(info?.thumburl || info?.url, new Set([

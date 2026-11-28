@@ -85,7 +85,7 @@ function selectNameMatch(bindings, taxon, ancestorNames) {
   return entry.binding
 }
 
-function getImageCandidate(summary) {
+export function getImageCandidate(summary) {
   const source = summary.originalimage?.source || summary.thumbnail?.source
   if (typeof source !== 'string') return null
 
