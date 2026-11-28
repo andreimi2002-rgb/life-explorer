@@ -115,8 +115,9 @@ async function speciesCounts(placeId, group, refresh) {
   for (let page = 1; page < 20; page += 1) {
     const url = new URL(`${INAT}/observations/species_counts`)
     url.search = new URLSearchParams({
-      place_id: String(placeId), taxon_id: String(group.inaturalistTaxonId), quality_grade: 'research',
+      place_id: String(placeId), taxon_id: group.inaturalistTaxonIds.join(','), quality_grade: 'research',
       hrank: 'species', lrank: 'species', per_page: '500', page: String(page),
+      ...(group.withoutTaxonIds ? { without_taxon_id: group.withoutTaxonIds.join(',') } : {}),
     })
     const data = await getJson(url, { group: 'inaturalist', refresh, ...INAT_RATE })
     results.push(...(data.results || []))
@@ -244,6 +245,7 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
       scientificName: taxon.name,
       group: candidate.group.id,
       groupLabel: candidate.group.label,
+      kind: candidate.group.kind,
       taxonomy: {
         class: ancestor(taxon, 'class'),
         order: ancestor(taxon, 'order'),
@@ -316,6 +318,7 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
     name: item.name,
     scientificName: item.scientificName,
     group: item.group,
+    kind: item.kind,
     order: item.taxonomy.order,
     family: item.taxonomy.family,
     observations: item.states[state.code].observations,
@@ -328,7 +331,7 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
     dangerous: Boolean(item.danger),
   }))].sort((a, b) => b.prominence - a.prominence)
   const generatedAt = new Date().toISOString().slice(0, 10)
-  await writeJson(summaryFile, { state: state.code, generatedAt, groups: GROUPS.map(({ id, label }) => ({ id, label })), species: summary })
+  await writeJson(summaryFile, { state: state.code, generatedAt, groups: GROUPS.map(({ id, label, kind }) => ({ id, label, kind })), species: summary })
   await writeJson(`reports/species-${state.id}${groupId ? `-${groupId}` : ''}.json`, { generatedAt, published: species.length, ...report })
 
   const byGroup = Object.fromEntries(groups.map((group) => [group.id, species.filter((item) => item.group === group.id).length]))

@@ -14,7 +14,9 @@ const GBIF = 'https://api.gbif.org/v1'
 const GBIF_RATE = { minIntervalMs: 250 }
 // GBIF backbone key for Chordata: every vertebrate group of the atlas. (Class filters miss bony
 // fish, which carry no class in the GBIF backbone.) Results are later limited to atlas species.
-const GROUP_KEYS = [44]
+// Invertebrates: Arthropoda, Mollusca, Cnidaria, Echinodermata, queried separately so each
+// answer stays within the facet limit (and the vertebrate answers stay in the cache).
+const QUERY_SETS = [[44], [54, 52, 43, 50]]
 const MIN_PARK_OBSERVATIONS = 2
 const FIRST_YEAR = 2000
 
@@ -132,26 +134,39 @@ export async function buildLinks({ stateId, refresh = false }) {
   const report = { unmatched, failedParks: [], hullParks: [] }
   for (const entry of parksIndex.parks) {
     const park = await readJson(`public/data/parks/${entry.slug}.json`)
-    const query = (hull) => getJson(occurrenceUrl([
+    const query = (keys, hull) => getJson(occurrenceUrl([
       ...toQueryPolygons(park.geometry, { maxLength: 1800, hull }).map((wkt) => ['geometry', wkt]),
-      ...GROUP_KEYS.map((key) => ['taxonKey', String(key)]),
+      ...keys.map((key) => ['taxonKey', String(key)]),
       ['facet', 'speciesKey'], ['facetLimit', '5000'], ['facet', 'month'],
     ]), { group: 'gbif', refresh, ...GBIF_RATE })
-    let data
-    try {
-      data = await query(false)
-    } catch {
-      // The API rejected a simplified shape: retry with the convex outline of each part.
+    // One query per set of groups (vertebrates, invertebrates), merged.
+    const results = []
+    let failed = false
+    for (const keys of QUERY_SETS) {
       try {
-        data = await query(true)
-        report.hullParks.push(park.name)
-      } catch (error) {
-        report.failedParks.push(`${park.name}: ${error.message.slice(0, 120)}`)
-        continue
+        results.push(await query(keys, false))
+      } catch {
+        // The API rejected a simplified shape: retry with the convex outline of each part.
+        try {
+          results.push(await query(keys, true))
+          if (!report.hullParks.includes(park.name)) report.hullParks.push(park.name)
+        } catch (error) {
+          report.failedParks.push(`${park.name}: ${error.message.slice(0, 120)}`)
+          failed = true
+          break
+        }
       }
     }
+    if (failed) continue
+    const data = {
+      count: results.reduce((sum, item) => sum + item.count, 0),
+      facets: [
+        { field: 'SPECIES_KEY', counts: results.flatMap((item) => item.facets?.find((facet) => facet.field === 'SPECIES_KEY')?.counts || []) },
+        { field: 'MONTH', counts: monthCounts({ facets: [] }).map((_, i) => ({ name: String(i + 1), count: results.reduce((sum, item) => sum + monthCounts(item)[i], 0) })) },
+      ],
+    }
     const found = []
-    for (const item of data.facets?.find((facet) => facet.field === 'SPECIES_KEY')?.counts || []) {
+    for (const item of data.facets[0].counts) {
       const record = byKey.get(Number(item.name))
       if (record && item.count >= MIN_PARK_OBSERVATIONS) found.push({ slug: record.slug, count: item.count })
     }
@@ -221,6 +236,9 @@ export async function buildLinks({ stateId, refresh = false }) {
       .map((slug) => bySlug.get(slug))
       .filter(Boolean)
       .sort((a, b) => b.prominence - a.prominence)
+      // At most 3 invertebrates among the 8, so spiders and butterflies do not crowd out the park's big animals.
+      .filter((record, index, list) => record.kind !== 'invertebrate' ||
+        list.slice(0, index).filter((item) => item.kind === 'invertebrate').length < 3)
       .slice(0, 8)
       .map((record) => record.slug)
     await writeJson(`public/data/parks/${entry.slug}.json`, park)

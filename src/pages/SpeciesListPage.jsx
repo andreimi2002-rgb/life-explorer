@@ -5,7 +5,7 @@ import SpeciesCard from '../components/SpeciesCard.jsx'
 import { useData } from '../data.js'
 import { t } from '../i18n.js'
 import { normalizeText } from '../search.js'
-import { GROUP_ICONS, groupBy } from '../species.js'
+import { GROUP_ICONS, KINDS, countKinds, groupBy, kindOfGroup } from '../species.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
 
 const PAGE = 60
@@ -64,6 +64,7 @@ function SpeciesExplorer({ state }) {
   const [params, setParams] = useSearchParams()
   const [shown, setShown] = useState(PAGE)
   const group = params.get('group') || ''
+  const kind = params.get('kind') || kindOfGroup(group) || 'vertebrate'
   const text = params.get('q') || ''
   const origin = params.get('origin') || ''
   const threatened = params.get('threatened') === '1'
@@ -83,7 +84,9 @@ function SpeciesExplorer({ state }) {
     setShown(PAGE)
   }
 
-  const all = data?.species || []
+  const everything = data?.species || []
+  const kindCounts = useMemo(() => countKinds(everything), [everything])
+  const all = useMemo(() => everything.filter((item) => (item.kind || 'vertebrate') === kind), [everything, kind])
   const counts = useMemo(() => Object.fromEntries((data?.groups || []).map((item) => [item.id, all.filter((s) => s.group === item.id).length])), [data, all])
   const filtered = useMemo(() => {
     const terms = normalizeText(text).split(' ').filter(Boolean)
@@ -97,6 +100,14 @@ function SpeciesExplorer({ state }) {
     ))
     return sort === 'az' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list
   }, [all, group, threatened, dangerous, origin, text, sort, parkSlug, parkSet])
+  const kindGroups = (data?.groups || []).filter((item) => (item.kind || 'vertebrate') === kind)
+  const switchKind = (next) => {
+    const nextParams = new URLSearchParams(params)
+    nextParams.set('kind', next)
+    nextParams.delete('group')
+    setParams(nextParams, { replace: true })
+    setShown(PAGE)
+  }
 
   if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
@@ -104,11 +115,18 @@ function SpeciesExplorer({ state }) {
   return (
     <>
       <div className="filters">
+        <div className="kind-tabs" role="tablist" aria-label={t('species.kinds')}>
+          {KINDS.filter((item) => kindCounts[item]).map((item) => (
+            <button key={item} type="button" role="tab" aria-selected={kind === item} className={kind === item ? 'is-active' : ''} onClick={() => switchKind(item)}>
+              {t(`kind.${item}`)} <span>{kindCounts[item].toLocaleString('en-US')}</span>
+            </button>
+          ))}
+        </div>
         <div className="chip-row" role="group" aria-label={t('species.filterGroup')}>
           <button type="button" className={`chip ${!group ? 'is-active' : ''}`} aria-pressed={!group} onClick={() => setParam('group', '')}>
             {t('parks.allTypes')} <span>{all.length}</span>
           </button>
-          {data.groups.filter((item) => counts[item.id]).map((item) => (
+          {kindGroups.filter((item) => counts[item.id]).map((item) => (
             <button key={item.id} type="button" className={`chip ${group === item.id ? 'is-active' : ''}`} aria-pressed={group === item.id} onClick={() => setParam('group', group === item.id ? '' : item.id)}>
               <span className="chip-icon" aria-hidden="true">{GROUP_ICONS[item.id]}</span>{t(`group.${item.id}`)} <span>{counts[item.id]}</span>
             </button>

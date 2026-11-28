@@ -6,6 +6,36 @@ export const GROUP_ICONS = {
   amphibians: '🐸',
   fish: '🐟',
   'sharks-rays': '🦈',
+  butterflies: '🦋',
+  moths: '🌙',
+  dragonflies: '🪽',
+  beetles: '🪲',
+  'bees-wasps-ants': '🐝',
+  grasshoppers: '🦗',
+  'true-bugs': '🐞',
+  'mantises-stick-insects': '🌿',
+  spiders: '🕷️',
+  'crabs-shrimp': '🦀',
+  'snails-slugs': '🐌',
+  'clams-oysters': '🦪',
+  'octopus-squid': '🐙',
+  'corals-anemones': '🪸',
+  jellyfish: '🪼',
+  'sea-stars-urchins': '⭐',
+}
+
+export const KINDS = ['vertebrate', 'invertebrate']
+const VERTEBRATE_GROUPS = new Set(['mammals', 'birds', 'reptiles', 'amphibians', 'fish', 'sharks-rays'])
+
+export function kindOfGroup(group) {
+  if (!group) return ''
+  return VERTEBRATE_GROUPS.has(group) ? 'vertebrate' : 'invertebrate'
+}
+
+export function countKinds(items) {
+  const counts = { vertebrate: 0, invertebrate: 0 }
+  for (const item of items) counts[item.kind || 'vertebrate'] += 1
+  return counts
 }
 
 export const IUCN_LABELS = {

@@ -11,9 +11,11 @@ takes the state as a parameter, and nothing in the code is specific to Florida.
 | M1 Cleanup and rebrand | Out-of-scope features removed, data modules moved to `scripts/lib`, licence rule fixed, routes, field-guide design, i18n-ready text | Done |
 | M2 Florida parks | PAD-US + NPS + Wikipedia → `public/data/states/fl/parks.json` and `parks/*.json`; park list with filters and map, park pages, local search | Done: 191 parks; 41 still without a photo; activity filter only once more parks have activity data |
 | M3 Florida vertebrates | iNaturalist → species snapshot; species list and pages; species in search; report of species missing a photo or description (target: 0 without a photo) | Done: 1,179 species, all with photo and verified description; best known first |
-| M4 Species ↔ park | Links with monthly seasonality; cross sections on park and species pages; signature animals per park; park filter in the species list | In review: 982 species linked to parks (GBIF: iNaturalist, eBird…); extended description panel moved to M6 |
-| M5 Invertebrates | Known groups first (butterflies, dragonflies, crabs, shells, corals, jellyfish, notable spiders); very large groups (e.g. beetles, moths) capped at ~20–30 best-documented species | |
-| M6 Polish | Global search, filters, mobile performance, sources page, manual check of ~20 species and ~10 parks | |
+| M4 Species ↔ park | Links with monthly seasonality; cross sections on park and species pages; signature animals per park; park filter in the species list | Done: species linked to parks via GBIF (iNaturalist, eBird…); extended description panel moved to M6 |
+| M5 Invertebrates | Known groups first (butterflies, dragonflies, crabs, shells, corals, jellyfish, notable spiders); very large groups (e.g. beetles, moths) capped at ~20–30 best-documented species | In review: 388 species in 16 groups (caps in `scripts/groups.js`); vertebrates and invertebrates shown as separate sections |
+| M6 Polish | Global search, filters, mobile performance, sources page, manual check of ~20 species and ~10 parks. **Photos:** some look stretched or badly framed (animal cut off) — show the whole photo on cards (no hard crop, soft background fill), prefer well-framed photos of the adult animal (aspect ratio, iNaturalist default photo; e.g. Monarch currently shows a caterpillar), manual photo choice per species/park in a curation file. Also: Wikipedia descriptions split into sections, photos for the 41 parks without one, featured animals and parks on Home, lighter species list for mobile, manual check of conservation statuses. | |
+
+After Florida is complete (before the next state): **Animal of the day** and **Park of the day** (a new random pick each day, from all species and parks), plus **Random species** and **Random park** buttons usable any time.
 
 Later: other states, plants, more invertebrates, Romanian translation,
 Road Trip America integration.

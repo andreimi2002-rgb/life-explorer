@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
-import { GROUP_ICONS } from '../species.js'
+import { GROUP_ICONS, KINDS, countKinds } from '../species.js'
 import MonthBars from './MonthBars.jsx'
 import { PendingNotice } from './Layout.jsx'
 import SpeciesCard from './SpeciesCard.jsx'
@@ -15,6 +15,7 @@ export default function ParkWildlife({ park }) {
   const state = states.find((item) => park.states.includes(item.code))
   const { status, data } = useData(state ? `states/${state.id}/species.json` : 'states.json')
   const [group, setGroup] = useState('')
+  const [kind, setKind] = useState('vertebrate')
   const [expanded, setExpanded] = useState(false)
 
   const joined = useMemo(() => {
@@ -33,9 +34,12 @@ export default function ParkWildlife({ park }) {
   if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
   if (!joined.length) return <p className="muted">{t('park.wildlifeNone')}</p>
 
-  const groups = (data.groups || []).filter((item) => park.wildlife.byGroup[item.id])
+  const kindCounts = countKinds(joined)
+  const activeKind = kindCounts[kind] ? kind : KINDS.find((item) => kindCounts[item])
+  const inKind = joined.filter((item) => (item.kind || 'vertebrate') === activeKind)
+  const groups = (data.groups || []).filter((item) => park.wildlife.byGroup[item.id] && (item.kind || 'vertebrate') === activeKind)
   const signature = (park.wildlife.signature || []).map((slug) => joined.find((item) => item.slug === slug)).filter(Boolean)
-  const visible = joined.filter((item) => !group || item.group === group)
+  const visible = inKind.filter((item) => !group || item.group === group)
   const shown = expanded ? visible : visible.slice(0, SHOWN)
   return (
     <>
@@ -56,9 +60,16 @@ export default function ParkWildlife({ park }) {
       <p className="small-text">
         {t('park.wildlifeLead', { n: joined.length, obs: park.wildlife.observations.toLocaleString('en-US') })}
       </p>
+      <div className="kind-tabs" role="tablist" aria-label={t('species.kinds')}>
+        {KINDS.filter((item) => kindCounts[item]).map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={activeKind === item} className={activeKind === item ? 'is-active' : ''} onClick={() => { setKind(item); setGroup(''); setExpanded(false) }}>
+            {t(`kind.${item}`)} <span>{kindCounts[item]}</span>
+          </button>
+        ))}
+      </div>
       <div className="chip-row compact">
         <button type="button" className={`chip ${!group ? 'is-active' : ''}`} aria-pressed={!group} onClick={() => { setGroup(''); setExpanded(false) }}>
-          {t('parks.allTypes')} <span>{joined.length}</span>
+          {t('parks.allTypes')} <span>{inKind.length}</span>
         </button>
         {groups.map((item) => (
           <button key={item.id} type="button" className={`chip ${group === item.id ? 'is-active' : ''}`} aria-pressed={group === item.id} onClick={() => { setGroup(item.id); setExpanded(false) }}>

@@ -7,7 +7,7 @@ import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import NotFound from './NotFound.jsx'
 import ParkCard from '../components/ParkCard.jsx'
 import SpeciesCard from '../components/SpeciesCard.jsx'
-import { GROUP_ICONS } from '../species.js'
+import { GROUP_ICONS, KINDS } from '../species.js'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -118,22 +118,36 @@ function StateWildlife({ state }) {
   const base = `/states/${state.slug}/species`
   return (
     <>
-      <div className="stat-row">
-        <div className="stat-tile stat-total">
-          <span className="stat-number">{species.length.toLocaleString('en-US')}</span>
-          <span className="stat-label">{t('state.statSpecies')}</span>
-        </div>
-        {data.groups.map((group) => {
-          const n = species.filter((item) => item.group === group.id).length
-          return n ? (
-            <Link key={group.id} className="stat-tile" to={`${base}?group=${group.id}`}>
-              <span className="stat-number">{n}</span>
-              <span className="stat-label">{GROUP_ICONS[group.id]} {t(`group.${group.id}`)}</span>
-            </Link>
-          ) : null
-        })}
-      </div>
-      <SpeciesShelf title={t('state.topSpecies')} items={species.slice(0, 8)} link={base} linkLabel={t('state.viewSpecies')} />
+      {KINDS.map((kind) => {
+        const members = species.filter((item) => (item.kind || 'vertebrate') === kind)
+        if (!members.length) return null
+        return (
+          <section key={kind} className="kind-block">
+            <h3 className="kind-title">{t(`kind.${kind}`)}</h3>
+            <div className="stat-row">
+              <Link className="stat-tile stat-total" to={`${base}?kind=${kind}`}>
+                <span className="stat-number">{members.length.toLocaleString('en-US')}</span>
+                <span className="stat-label">{t('state.statSpecies')}</span>
+              </Link>
+              {data.groups.filter((group) => (group.kind || 'vertebrate') === kind).map((group) => {
+                const n = members.filter((item) => item.group === group.id).length
+                return n ? (
+                  <Link key={group.id} className="stat-tile" to={`${base}?group=${group.id}`}>
+                    <span className="stat-number">{n}</span>
+                    <span className="stat-label">{GROUP_ICONS[group.id]} {t(`group.${group.id}`)}</span>
+                  </Link>
+                ) : null
+              })}
+            </div>
+            <SpeciesShelf
+              title={t(kind === 'vertebrate' ? 'state.topVertebrates' : 'state.topInvertebrates')}
+              items={members.slice(0, 8)}
+              link={`${base}?kind=${kind}`}
+              linkLabel={t('state.viewSpecies')}
+            />
+          </section>
+        )
+      })}
       <SpeciesShelf
         title={t('state.protectedTitle')}
         lead={t('state.protectedLead')}
