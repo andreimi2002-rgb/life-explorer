@@ -10,7 +10,7 @@ import { getJson, loadEnv, parseArgs, ROOT, writeJson } from './lib/http.js'
 import { loadCommonsPhoto } from './lib/photos.js'
 import { cleanName, slugify } from './lib/text.js'
 import { getImageCandidate } from './lib/wikipedia.js'
-import { fetchWikipediaPages as fetchPages } from './lib/wiki.js'
+import { fetchCommonsPhotos, fetchWikipediaPages as fetchPages } from './lib/wiki.js'
 import { getState } from './states.js'
 
 const PADUS = 'https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
@@ -244,6 +244,23 @@ async function searchWikipedia(name, stateName, refresh) {
   return (data.query?.search || []).map((result) => result.title).filter((title) => titleFitsName(title, name))
 }
 
+const NOT_A_PHOTO = /\b(map|logo|seal|flag|sign|locator|location|icon|diagram|plan|chart|coat of arms|svg)\b/i
+
+/** Another photo from the park's article, only if its file name contains a distinctive word of the park's name. */
+async function articlePhoto(title, parkName, refresh) {
+  const url = new URL(WIKI_API)
+  url.search = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'images', imlimit: '50', titles: title })
+  const data = await getJson(url, { group: 'wikipedia', refresh, ...WIKIMEDIA })
+  const words = distinctiveWords(parkName).filter((word) => word.length > 3)
+  const files = (data.query?.pages?.[0]?.images || [])
+    .map((image) => image.title.replace(/^File:/, ''))
+    .filter((file) => /\.jpe?g$/i.test(file) && !NOT_A_PHOTO.test(file.replace(/[_-]+/g, ' ')))
+    .filter((file) => words.some((word) => normalize(file).includes(word)))
+  if (!files.length) return null
+  const photos = await fetchCommonsPhotos(files.slice(0, 10), { refresh })
+  return files.map((file) => photos.get(file)).find(Boolean) || null
+}
+
 // Parks without public interest for wildlife watching are left out (reported, not silently dropped).
 export function exclusionReason({ name, acres, hasWikipedia, isNps }) {
   if (/\bmuseum\b/i.test(name)) return 'museum'
@@ -300,6 +317,8 @@ export async function buildParks({ stateId, refresh = false }) {
   }
   const verifiedQids = [...prepared.values()].map((item) => item.wiki.match?.wikibase_item)
   const wikidata = await fetchWikidataFacts(verifiedQids, refresh)
+  const manual = JSON.parse(await readFile(path.join(ROOT, 'scripts', 'curation', 'photos.json'), 'utf8')).parks || {}
+  const manualPhotos = await fetchCommonsPhotos(Object.values(manual).map((item) => item.commons), { refresh })
   console.log(`Wikipedia: ${verifiedQids.filter(Boolean).length} of ${prepared.size} parks matched and verified`)
 
   const parks = []
@@ -337,6 +356,13 @@ export async function buildParks({ stateId, refresh = false }) {
     for (const image of imageCandidates) {
       const commons = await loadCommonsPhoto(image, { fetchImpl: cachedFetch('commons', WIKIMEDIA) }).catch(() => null)
       if (commons) { photos.unshift({ ...commons, caption: '' }); break }
+    }
+    // Hand-picked photo, then other photos of the article whose file name names the park.
+    const pick = manualPhotos.get(manual[slugify(name)]?.commons)
+    if (pick) photos.unshift({ ...pick, caption: '' })
+    if (!photos.length && summary) {
+      const extra = await articlePhoto(summary.title, name, refresh)
+      if (extra) photos.push({ ...extra, caption: '' })
     }
     if (!photos.length) report.noPhoto.push(name)
 

@@ -71,6 +71,13 @@ export function usePageTitle(title) {
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const { pathname } = useLocation()
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
@@ -85,7 +92,7 @@ export default function Layout() {
     <div className="app-shell">
       <ScrollToTop />
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header">
+      <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="header-inner">
           <Link className="brand" to="/">
             <BrandMark />

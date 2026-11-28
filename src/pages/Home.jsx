@@ -1,7 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { ACTIVE_STATE, TopoLines, usePageTitle } from '../components/Layout.jsx'
-import { useStates } from '../data.js'
+import { useData, useStates } from '../data.js'
+import { Skeleton } from '../components/Bits.jsx'
+import ParkCard from '../components/ParkCard.jsx'
+import SpeciesCard from '../components/SpeciesCard.jsx'
 import { t } from '../i18n.js'
 import SearchBox from '../components/SearchBox.jsx'
 
@@ -38,6 +41,38 @@ const HOW = [
   ['link', '⇄'],
 ]
 
+function Featured() {
+  const { status, data } = useData('featured.json')
+  if (status === 'error') return null
+  return (
+    <section className="section featured-section">
+      <div className="section-inner">
+        <div className="section-head">
+          <div>
+            <span className="kicker">{ACTIVE_STATE.name}</span>
+            <h2 className="section-title">{t('home.featuredAnimals')}</h2>
+          </div>
+          <Link className="text-link" to={`/states/${ACTIVE_STATE.slug}/species`}>{t('state.viewSpecies')} →</Link>
+        </div>
+        {status === 'loading' ? <Skeleton count={8} /> : (
+          <ul className="species-grid">
+            {data.species.map((item) => <li key={item.slug}><SpeciesCard item={item} /></li>)}
+          </ul>
+        )}
+        <div className="section-head">
+          <h2 className="section-title">{t('home.featuredParks')}</h2>
+          <Link className="text-link" to={`/states/${ACTIVE_STATE.slug}/parks`}>{t('state.viewParks')} →</Link>
+        </div>
+        {status === 'loading' ? <Skeleton count={6} /> : (
+          <ul className="park-grid">
+            {data.parks.map((park) => <li key={park.slug}><ParkCard park={park} /></li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   usePageTitle('')
   return (
@@ -60,6 +95,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Featured />
 
       <section className="section how-section">
         <div className="section-inner">

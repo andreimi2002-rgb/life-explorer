@@ -7,6 +7,7 @@ import { t } from '../i18n.js'
 import { normalizeText } from '../search.js'
 import { GROUP_ICONS, KINDS, countKinds, groupBy, kindOfGroup } from '../species.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+import { Skeleton } from '../components/Bits.jsx'
 
 const PAGE = 60
 
@@ -109,7 +110,7 @@ function SpeciesExplorer({ state }) {
     setShown(PAGE)
   }
 
-  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'loading') return <Skeleton count={10} />
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
 
   return (

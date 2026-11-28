@@ -5,6 +5,8 @@ import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
 import { PARK_TYPE_COLORS, formatAcres } from '../parks.js'
 import NotFound from './NotFound.jsx'
+import PhotoFrame from '../components/PhotoFrame.jsx'
+import { ReadMore, Skeleton } from '../components/Bits.jsx'
 import ParkWildlife from '../components/ParkWildlife.jsx'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
@@ -29,7 +31,7 @@ function Description({ description }) {
   if (!description) return null
   return (
     <>
-      <p className="lead-text">{description.text}</p>
+      <ReadMore text={description.text} />
       <p className="attribution">
         {description.source === 'Wikipedia' ? (
           <>
@@ -63,7 +65,7 @@ export default function ParkPage() {
   const { states } = useStates()
   usePageTitle(park?.name)
 
-  if (status === 'loading') return <div className="section-inner section"><p className="muted" role="status">{t('common.loading')}</p></div>
+  if (status === 'loading') return <div className="section-inner section"><Skeleton count={4} /></div>
   if (status === 'error') return /\(404\)/.test(error) ? <NotFound /> : <div className="section-inner section"><p className="error-text" role="alert">{error}</p></div>
 
   const state = states.find((item) => park.states.includes(item.code))
@@ -84,7 +86,7 @@ export default function ParkPage() {
           </div>
           {photo && (
             <figure className="park-hero-photo">
-              <img src={photo.url} alt={photo.caption || park.name} />
+              <PhotoFrame src={photo.url} alt={photo.caption || park.name} ratio={3 / 2} className="hero-frame" eager />
               <PhotoCredit photo={photo} />
             </figure>
           )}

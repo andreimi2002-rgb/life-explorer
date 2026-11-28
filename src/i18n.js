@@ -19,6 +19,8 @@ const en = {
   'home.statesTitle': 'Choose a state',
   'home.statesLead': 'We are building the atlas one state at a time, starting with {state}.',
   'home.howTitle': 'Two sections, one connection',
+  'home.featuredAnimals': 'Meet the best-known animals',
+  'home.featuredParks': 'Parks to start with',
   'home.how.species.title': 'Species',
   'home.how.species.text':
     'Mammals, birds, reptiles, amphibians, fish and well-known invertebrates. Each one with a verified photo, a description and its conservation status.',
@@ -67,6 +69,8 @@ const en = {
 
   'pending.badge': 'In preparation',
   'common.loading': 'Loading…',
+  'common.readMore': 'Read more',
+  'common.readLess': 'Show less',
 
   'group.mammals': 'Mammals',
   'group.birds': 'Birds',

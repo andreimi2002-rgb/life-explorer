@@ -7,6 +7,7 @@ import ParkCard from '../components/ParkCard.jsx'
 import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import { normalizeText } from '../search.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+import { Skeleton } from '../components/Bits.jsx'
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -38,7 +39,7 @@ function ParksExplorer({ state }) {
     ))
   }, [parks, type, county, text])
 
-  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'loading') return <Skeleton count={8} />
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
 
   return (

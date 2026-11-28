@@ -6,12 +6,14 @@ import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
 import { GROUP_ICONS } from '../species.js'
 import NotFound from './NotFound.jsx'
+import PhotoFrame from '../components/PhotoFrame.jsx'
+import { ReadMore, Skeleton } from '../components/Bits.jsx'
 import SpeciesWhere from '../components/SpeciesWhere.jsx'
 
 function PhotoFigure({ photo, alt, className = '' }) {
   return (
     <figure className={className}>
-      <img src={photo.url} alt={alt} />
+      <PhotoFrame src={photo.url} alt={alt} ratio={className.includes('park-hero-photo') ? 3 / 2 : 4 / 3} className="hero-frame" eager={className.includes('park-hero-photo')} />
       <figcaption>
         <span>
           <a href={photo.observationUrl || photo.pageUrl} target="_blank" rel="noreferrer">{photo.attribution}</a>
@@ -47,7 +49,7 @@ export default function SpeciesPage() {
   const { states } = useStates()
   usePageTitle(item?.name)
 
-  if (status === 'loading') return <div className="section-inner section"><p className="muted" role="status">{t('common.loading')}</p></div>
+  if (status === 'loading') return <div className="section-inner section"><Skeleton count={4} /></div>
   if (status === 'error') return /\(404\)/.test(error) ? <NotFound /> : <div className="section-inner section"><p className="error-text" role="alert">{error}</p></div>
 
   const stateCodes = Object.keys(item.states)
@@ -78,7 +80,7 @@ export default function SpeciesPage() {
         <div className="park-main">
           <section className="panel">
             <h2>{t('park.about')}</h2>
-            <p className="lead-text">{item.description.text}</p>
+            <ReadMore text={item.description.text} />
             <p className="attribution">
               {t('attribution.wikipedia')}{' '}
               <a href={item.description.url} target="_blank" rel="noreferrer">“{item.description.title}”</a>

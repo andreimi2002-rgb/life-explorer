@@ -5,6 +5,7 @@ import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
 import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import NotFound from './NotFound.jsx'
+import { Skeleton } from '../components/Bits.jsx'
 import ParkCard from '../components/ParkCard.jsx'
 import SpeciesCard from '../components/SpeciesCard.jsx'
 import { GROUP_ICONS, KINDS } from '../species.js'
@@ -54,7 +55,7 @@ export function StateGate({ children }) {
 function StateParks({ state }) {
   const { status, data, error } = useData(`states/${state.id}/parks.json`)
   const navigate = useNavigate()
-  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'loading') return <Skeleton count={6} />
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
   const parks = data.parks
   const counts = PARK_TYPE_ORDER.map((key) => [key, parks.filter((park) => park.type === key).length]).filter(([, n]) => n)
@@ -112,7 +113,7 @@ function SpeciesShelf({ title, lead, items, link, linkLabel }) {
 
 function StateWildlife({ state }) {
   const { status, data, error } = useData(`states/${state.id}/species.json`)
-  if (status === 'loading') return <p className="muted" role="status">{t('common.loading')}</p>
+  if (status === 'loading') return <Skeleton count={6} />
   if (status === 'error') return <PendingNotice>{t('state.speciesPending', { state: state.name })}</PendingNotice>
   const species = data.species
   const base = `/states/${state.slug}/species`

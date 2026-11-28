@@ -49,4 +49,26 @@ for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states'))
 }
 
 await writeJson('public/data/search-index.json', { generatedAt: new Date().toISOString().slice(0, 10), items })
+
+// A small file for the Home page: best-known animals and parks of every published state.
+const featured = { generatedAt: new Date().toISOString().slice(0, 10), species: [], parks: [] }
+for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states')).catch(() => [])) {
+  try {
+    const { species } = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'states', stateId, 'species.json'), 'utf8'))
+    const withPhoto = species.filter((item) => item.thumb && item.establishment !== 'introduced')
+    featured.species.push(
+      ...withPhoto.filter((item) => item.kind !== 'invertebrate').slice(0, 8),
+      ...withPhoto.filter((item) => item.kind === 'invertebrate').slice(0, 4),
+    )
+    const { parks } = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'states', stateId, 'parks.json'), 'utf8'))
+    featured.parks.push(...[
+      ...parks.filter((park) => park.type === 'national-park' && park.thumb),
+      ...parks.filter((park) => park.type !== 'national-park' && park.thumb).sort((a, b) => (b.speciesCount || 0) - (a.speciesCount || 0)),
+    ].slice(0, 6))
+  } catch {
+    // state without species or parks yet
+  }
+}
+await writeJson('public/data/featured.json', featured)
+console.log(`Featured: ${featured.species.length} animals, ${featured.parks.length} parks`)
 console.log(`Search index: ${items.length} items`)

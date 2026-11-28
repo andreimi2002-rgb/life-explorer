@@ -201,6 +201,9 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
   }
   console.log('Wikimedia Commons…')
   const commons = await fetchCommonsPhotos([...leadNames.values()], { refresh })
+  // Hand-picked photos (scripts/curation/photos.json), licence-checked like any other.
+  const manual = JSON.parse(await readFile(path.join(ROOT, 'scripts', 'curation', 'photos.json'), 'utf8')).species || {}
+  const manualPhotos = await fetchCommonsPhotos(Object.values(manual).map((item) => item.commons), { refresh })
 
   // 5. Assemble, with an observation photo as the last resort.
   const species = []
@@ -221,6 +224,10 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
     }
     const lead = commons.get(leadNames.get(taxon.id))
     if (lead) photos.unshift(lead)
+    const pick = manual[slugify(taxon.preferred_common_name || taxon.name)]
+    const chosen = pick && manualPhotos.get(pick.commons)
+    if (pick && !chosen) report.manualPhotoRejected = [...(report.manualPhotoRejected || []), pick.commons]
+    if (chosen) photos.unshift(chosen)
     if (!photos.length) {
       fallbackRequests += 1
       const observed = await observationPhoto(taxon, placeId, refresh)

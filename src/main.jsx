@@ -15,6 +15,7 @@ import './styles.css'
 import './components.css'
 import './species.css'
 import './links.css'
+import './premium.css'
 
 function App() {
   return (
