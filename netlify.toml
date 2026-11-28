@@ -1,3 +1,10 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# Single-page app: every address (e.g. /states/florida/parks) is served by index.html.
+# Files that exist (assets, /data/*.json) are served first, so they are not affected.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

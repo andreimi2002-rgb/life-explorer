@@ -1,6 +1,7 @@
 node_modules
 dist
 reports
+.cache
 .env
 .DS_Store
 # Local Netlify folder

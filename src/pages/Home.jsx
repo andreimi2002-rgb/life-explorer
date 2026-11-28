@@ -1,0 +1,86 @@
+import React from 'react'
+import { Link } from 'react-router-dom'
+import { ACTIVE_STATE, TopoLines, usePageTitle } from '../components/Layout.jsx'
+import { useStates } from '../data.js'
+import { t } from '../i18n.js'
+
+function StateGrid() {
+  const { status, states, error } = useStates()
+  if (status === 'loading') return <p className="muted" role="status">Loading states…</p>
+  if (status === 'error') return <p className="error-text" role="alert">{error}</p>
+  return (
+    <ul className="state-grid">
+      {states.map((state) => (
+        <li key={state.id}>
+          {state.status === 'active' ? (
+            <Link className="state-chip is-active" to={`/states/${state.slug}`}>
+              <span className="state-code">{state.code}</span>
+              <span className="state-name">{state.name}</span>
+              <span className="state-status">{t('state.active')}</span>
+            </Link>
+          ) : (
+            <Link className="state-chip" to={`/states/${state.slug}`}>
+              <span className="state-code">{state.code}</span>
+              <span className="state-name">{state.name}</span>
+              <span className="state-status">{t('state.planned')}</span>
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const HOW = [
+  ['species', '✦'],
+  ['parks', '▲'],
+  ['link', '⇄'],
+]
+
+export default function Home() {
+  usePageTitle('')
+  return (
+    <>
+      <section className="hero">
+        <TopoLines />
+        <div className="hero-inner">
+          <span className="kicker">{t('home.kicker')}</span>
+          <h1>
+            {t('home.title.before')}<br />
+            <em>{t('home.title.em')}</em>
+          </h1>
+          <p className="hero-lead">{t('home.lead')}</p>
+          <div className="hero-actions">
+            <Link className="button-primary" to={`/states/${ACTIVE_STATE.slug}`}>
+              {t('home.cta.state', { state: ACTIVE_STATE.name })} →
+            </Link>
+            <Link className="button-ghost" to="/sources">{t('home.cta.sources')}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section how-section">
+        <div className="section-inner">
+          <h2 className="section-title">{t('home.howTitle')}</h2>
+          <div className="how-grid">
+            {HOW.map(([key, icon]) => (
+              <article key={key} className={`how-card how-${key}`}>
+                <span className="how-icon" aria-hidden="true">{icon}</span>
+                <h3>{t(`home.how.${key}.title`)}</h3>
+                <p>{t(`home.how.${key}.text`)}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section states-section">
+        <div className="section-inner">
+          <h2 className="section-title">{t('home.statesTitle')}</h2>
+          <p className="section-lead">{t('home.statesLead', { state: ACTIVE_STATE.name })}</p>
+          <StateGrid />
+        </div>
+      </section>
+    </>
+  )
+}

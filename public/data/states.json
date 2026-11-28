@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-11-28",
+  "note": "Status: active = data published; planned = not yet built.",
+  "states": [
+    {
+      "id": "al",
+      "code": "AL",
+      "name": "Alabama",
+      "slug": "alabama",
+      "status": "planned"
+    },
+    {
+      "id": "ak",
+      "code": "AK",
+      "name": "Alaska",
+      "slug": "alaska",
+      "status": "planned"
+    },
+    {
+      "id": "az",
+      "code": "AZ",
+      "name": "Arizona",
+      "slug": "arizona",
+      "status": "planned"
+    },
+    {
+      "id": "ar",
+      "code": "AR",
+      "name": "Arkansas",
+      "slug": "arkansas",
+      "status": "planned"
+    },
+    {
+      "id": "ca",
+      "code": "CA",
+      "name": "California",
+      "slug": "california",
+      "status": "planned"
+    },
+    {
+      "id": "co",
+      "code": "CO",
+      "name": "Colorado",
+      "slug": "colorado",
+      "status": "planned"
+    },
+    {
+      "id": "ct",
+      "code": "CT",
+      "name": "Connecticut",
+      "slug": "connecticut",
+      "status": "planned"
+    },
+    {
+      "id": "de",
+      "code": "DE",
+      "name": "Delaware",
+      "slug": "delaware",
+      "status": "planned"
+    },
+    {
+      "id": "fl",
+      "code": "FL",
+      "name": "Florida",
+      "slug": "florida",
+      "status": "active"
+    },
+    {
+      "id": "ga",
+      "code": "GA",
+      "name": "Georgia",
+      "slug": "georgia",
+      "status": "planned"
+    },
+    {
+      "id": "hi",
+      "code": "HI",
+      "name": "Hawaii",
+      "slug": "hawaii",
+      "status": "planned"
+    },
+    {
+      "id": "id",
+      "code": "ID",
+      "name": "Idaho",
+      "slug": "idaho",
+      "status": "planned"
+    },
+    {
+      "id": "il",
+      "code": "IL",
+      "name": "Illinois",
+      "slug": "illinois",
+      "status": "planned"
+    },
+    {
+      "id": "in",
+      "code": "IN",
+      "name": "Indiana",
+      "slug": "indiana",
+      "status": "planned"
+    },
+    {
+      "id": "ia",
+      "code": "IA",
+      "name": "Iowa",
+      "slug": "iowa",
+      "status": "planned"
+    },
+    {
+      "id": "ks",
+      "code": "KS",
+      "name": "Kansas",
+      "slug": "kansas",
+      "status": "planned"
+    },
+    {
+      "id": "ky",
+      "code": "KY",
+      "name": "Kentucky",
+      "slug": "kentucky",
+      "status": "planned"
+    },
+    {
+      "id": "la",
+      "code": "LA",
+      "name": "Louisiana",
+      "slug": "louisiana",
+      "status": "planned"
+    },
+    {
+      "id": "me",
+      "code": "ME",
+      "name": "Maine",
+      "slug": "maine",
+      "status": "planned"
+    },
+    {
+      "id": "md",
+      "code": "MD",
+      "name": "Maryland",
+      "slug": "maryland",
+      "status": "planned"
+    },
+    {
+      "id": "ma",
+      "code": "MA",
+      "name": "Massachusetts",
+      "slug": "massachusetts",
+      "status": "planned"
+    },
+    {
+      "id": "mi",
+      "code": "MI",
+      "name": "Michigan",
+      "slug": "michigan",
+      "status": "planned"
+    },
+    {
+      "id": "mn",
+      "code": "MN",
+      "name": "Minnesota",
+      "slug": "minnesota",
+      "status": "planned"
+    },
+    {
+      "id": "ms",
+      "code": "MS",
+      "name": "Mississippi",
+      "slug": "mississippi",
+      "status": "planned"
+    },
+    {
+      "id": "mo",
+      "code": "MO",
+      "name": "Missouri",
+      "slug": "missouri",
+      "status": "planned"
+    },
+    {
+      "id": "mt",
+      "code": "MT",
+      "name": "Montana",
+      "slug": "montana",
+      "status": "planned"
+    },
+    {
+      "id": "ne",
+      "code": "NE",
+      "name": "Nebraska",
+      "slug": "nebraska",
+      "status": "planned"
+    },
+    {
+      "id": "nv",
+      "code": "NV",
+      "name": "Nevada",
+      "slug": "nevada",
+      "status": "planned"
+    },
+    {
+      "id": "nh",
+      "code": "NH",
+      "name": "New Hampshire",
+      "slug": "new-hampshire",
+      "status": "planned"
+    },
+    {
+      "id": "nj",
+      "code": "NJ",
+      "name": "New Jersey",
+      "slug": "new-jersey",
+      "status": "planned"
+    },
+    {
+      "id": "nm",
+      "code": "NM",
+      "name": "New Mexico",
+      "slug": "new-mexico",
+      "status": "planned"
+    },
+    {
+      "id": "ny",
+      "code": "NY",
+      "name": "New York",
+      "slug": "new-york",
+      "status": "planned"
+    },
+    {
+      "id": "nc",
+      "code": "NC",
+      "name": "North Carolina",
+      "slug": "north-carolina",
+      "status": "planned"
+    },
+    {
+      "id": "nd",
+      "code": "ND",
+      "name": "North Dakota",
+      "slug": "north-dakota",
+      "status": "planned"
+    },
+    {
+      "id": "oh",
+      "code": "OH",
+      "name": "Ohio",
+      "slug": "ohio",
+      "status": "planned"
+    },
+    {
+      "id": "ok",
+      "code": "OK",
+      "name": "Oklahoma",
+      "slug": "oklahoma",
+      "status": "planned"
+    },
+    {
+      "id": "or",
+      "code": "OR",
+      "name": "Oregon",
+      "slug": "oregon",
+      "status": "planned"
+    },
+    {
+      "id": "pa",
+      "code": "PA",
+      "name": "Pennsylvania",
+      "slug": "pennsylvania",
+      "status": "planned"
+    },
+    {
+      "id": "ri",
+      "code": "RI",
+      "name": "Rhode Island",
+      "slug": "rhode-island",
+      "status": "planned"
+    },
+    {
+      "id": "sc",
+      "code": "SC",
+      "name": "South Carolina",
+      "slug": "south-carolina",
+      "status": "planned"
+    },
+    {
+      "id": "sd",
+      "code": "SD",
+      "name": "South Dakota",
+      "slug": "south-dakota",
+      "status": "planned"
+    },
+    {
+      "id": "tn",
+      "code": "TN",
+      "name": "Tennessee",
+      "slug": "tennessee",
+      "status": "planned"
+    },
+    {
+      "id": "tx",
+      "code": "TX",
+      "name": "Texas",
+      "slug": "texas",
+      "status": "planned"
+    },
+    {
+      "id": "ut",
+      "code": "UT",
+      "name": "Utah",
+      "slug": "utah",
+      "status": "planned"
+    },
+    {
+      "id": "vt",
+      "code": "VT",
+      "name": "Vermont",
+      "slug": "vermont",
+      "status": "planned"
+    },
+    {
+      "id": "va",
+      "code": "VA",
+      "name": "Virginia",
+      "slug": "virginia",
+      "status": "planned"
+    },
+    {
+      "id": "wa",
+      "code": "WA",
+      "name": "Washington",
+      "slug": "washington",
+      "status": "planned"
+    },
+    {
+      "id": "wv",
+      "code": "WV",
+      "name": "West Virginia",
+      "slug": "west-virginia",
+      "status": "planned"
+    },
+    {
+      "id": "wi",
+      "code": "WI",
+      "name": "Wisconsin",
+      "slug": "wisconsin",
+      "status": "planned"
+    },
+    {
+      "id": "wy",
+      "code": "WY",
+      "name": "Wyoming",
+      "slug": "wyoming",
+      "status": "planned"
+    }
+  ]
+}
