@@ -205,3 +205,10 @@ main > * { animation: page-in 0.45s var(--ease) both; }
 :root[data-theme='dark'] .us-mini-map path { fill: rgba(236, 230, 214, 0.07); }
 :root[data-theme='dark'] .us-mini-map path.is-present { fill: #4f9a73; }
 :root[data-theme='dark'] .badge-endemic { background: rgba(160, 110, 200, 0.2); color: #d7b8f0; }
+
+/* ---------- Memory-friendly photos (iOS Safari) ---------- */
+/* The blurred fill is drawn only for photos shown whole (is-fit); filled photos need none. */
+.photo-frame:not(.is-fit)::before { display: none; }
+.photo-frame.is-fit::before { filter: blur(14px); opacity: 0.5; }
+/* Cards outside the screen are not painted until they come close. */
+.park-grid > li, .species-grid > li { content-visibility: auto; contain-intrinsic-size: auto 340px; }

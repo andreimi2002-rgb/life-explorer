@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo } from 'react'
+import React, { Suspense, lazy, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../components/Layout.jsx'
 import { useData } from '../data.js'
@@ -9,6 +9,9 @@ import { normalizeText } from '../search.js'
 import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
 import { Skeleton } from '../components/Bits.jsx'
 import { RandomButton } from '../components/Discover.jsx'
+
+// Cards rendered at a time: keeps phones (iOS Safari) well within their memory limits.
+const PAGE = 24
 
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
@@ -21,12 +24,14 @@ function ParksExplorer({ state }) {
   const text = params.get('q') || ''
   const view = params.get('view') === 'map' ? 'map' : 'list'
   const biome = params.get('biome') || ''
+  const [shown, setShown] = useState(PAGE)
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next, { replace: true })
+    setShown(PAGE)
   }
 
   const parks = data?.parks || []
@@ -98,9 +103,18 @@ function ParksExplorer({ state }) {
           <MapView stateCode={state.code} parks={filtered} height={560} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
         </Suspense>
       ) : filtered.length ? (
-        <ul className="park-grid">
-          {filtered.map((park) => <li key={park.slug}><ParkCard park={park} /></li>)}
-        </ul>
+        <>
+          <ul className="park-grid">
+            {filtered.slice(0, shown).map((park) => <li key={park.slug}><ParkCard park={park} /></li>)}
+          </ul>
+          {shown < filtered.length && (
+            <div className="more-row">
+              <button type="button" className="button-ghost" onClick={() => setShown(shown + PAGE)}>
+                {t('species.showMore', { n: Math.min(PAGE, filtered.length - shown) })}
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <p className="empty-note">{t('parks.none')}</p>
       )}
