@@ -28,6 +28,8 @@ Road Trip America integration.
 2. **Marine protected areas:** add PAD-US marine units (Florida Keys National Marine Sanctuary, aquatic preserves) so offshore fish get a "where to see it".
 3. **"Where in the state" for species seen in no park:** a county map from GBIF, so every species has a place.
 4. **Dark mode:** same palette, automatic (system setting) plus a toggle in the header.
+4b. **Biome label for every natural park** (e.g. subtropical wetland, pine flatwoods, coral reef & marine, coastal dunes, hardwood hammock): from EPA ecoregions intersected with the park boundary, plus a marine flag for mostly-water parks; badge on park cards and pages, and a filter in the park list.
+4c. **Clearer state borders on maps:** the state outline drawn from Census boundaries, neighbouring states dimmed.
 
 **Part 2 — Ready for many states**
 
@@ -38,6 +40,8 @@ Road Trip America integration.
 **Part 3 — Second state**
 
 8. **Georgia** (neighbour, many shared species, Okefenokee), built with the command from step 7; check the report, then update the preview.
+
+Plants: decided not now (2026-11-29); a later module.
 
 Notes: neighbouring states add relatively few new species; western states (Texas, Arizona, California), Hawaii and Alaska add many — the automation matters most there.
 
