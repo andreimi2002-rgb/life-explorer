@@ -8,6 +8,17 @@ import { useThemeChoice } from '../theme.js'
 
 export const ACTIVE_STATE = { slug: 'florida', name: 'Florida' }
 
+const STATE_KEY = 'wildlife-atlas-state'
+/** The state the visitor is exploring: the last state page opened (Florida by default). */
+function useCurrentStateSlug(pathname) {
+  const match = pathname.match(/^\/states\/([a-z-]+)/)
+  if (match) {
+    try { localStorage.setItem(STATE_KEY, match[1]) } catch { /* private mode */ }
+    return match[1]
+  }
+  try { return localStorage.getItem(STATE_KEY) || ACTIVE_STATE.slug } catch { return ACTIVE_STATE.slug }
+}
+
 export function BrandMark() {
   // Original mark: a ridge line over water inside a compass ring.
   return (
@@ -83,10 +94,11 @@ export default function Layout() {
   const { pathname } = useLocation()
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
+  const current = useCurrentStateSlug(pathname)
   const nav = [
-    [`/states/${ACTIVE_STATE.slug}`, t('nav.states')],
-    [`/states/${ACTIVE_STATE.slug}/parks`, t('nav.parks')],
-    [`/states/${ACTIVE_STATE.slug}/species`, t('nav.species')],
+    [`/states/${current}`, t('nav.states')],
+    [`/states/${current}/parks`, t('nav.parks')],
+    [`/states/${current}/species`, t('nav.species')],
     ['/sources', t('nav.sources')],
   ]
 

@@ -21,7 +21,9 @@ const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
 const WIKIMEDIA = { minIntervalMs: 1500 }
 
 // Which PAD-US units are parks for the atlas (generic PAD-US codes, valid for every state).
-export const PADUS_WHERE = "((Mang_Name='NPS' AND Des_Tp IN ('NP','NCA','NLS')) OR Des_Tp IN ('NWR','NF') OR Mang_Name='SPR')"
+// State parks are found by type (state park, recreation area, historic site) under any state agency,
+// because each state codes its park agency differently (Florida SPR, Georgia SDNR…).
+export const PADUS_WHERE = "((Mang_Name='NPS' AND Des_Tp IN ('NP','NCA','NLS')) OR Des_Tp IN ('NWR','NF') OR Mang_Name='SPR' OR (Mang_Type='STAT' AND Des_Tp IN ('SP','SREC','SHCA')))"
 
 export const PARK_TYPES = {
   'national-park': 'National Park',
@@ -34,13 +36,13 @@ export const PARK_TYPES = {
   other: 'Protected area',
 }
 
-export function parkType({ Des_Tp: designation, Mang_Name: manager, Unit_Nm: name }) {
+export function parkType({ Des_Tp: designation, Mang_Name: manager, Mang_Type: managerType, Unit_Nm: name }) {
   if (manager === 'NPS' && designation === 'NP') return 'national-park'
   if (manager === 'NPS' && designation === 'NLS') return 'national-seashore'
   if (manager === 'NPS' && /preserve/i.test(name)) return 'national-preserve'
   if (designation === 'NWR') return 'national-wildlife-refuge'
   if (designation === 'NF') return 'national-forest'
-  if (manager === 'SPR') return 'state-park'
+  if (manager === 'SPR' || (managerType === 'STAT' && ['SP', 'SREC', 'SHCA'].includes(designation))) return 'state-park'
   if (designation === 'NMS') return 'national-marine-sanctuary'
   return 'other'
 }
@@ -50,6 +52,7 @@ const MANAGERS = {
   FWS: 'U.S. Fish and Wildlife Service',
   USFS: 'U.S. Forest Service',
   SPR: 'State park agency',
+  SDNR: 'State Department of Natural Resources',
   NOAA: 'NOAA Office of National Marine Sanctuaries',
 }
 
@@ -80,7 +83,7 @@ async function fetchPadus(state, refresh) {
     const url = new URL(PADUS)
     url.search = new URLSearchParams({
       where: `State_Nm='${state.code}' AND ${PADUS_WHERE}`,
-      outFields: 'OBJECTID,Unit_Nm,Des_Tp,Mang_Name,Loc_Mang,GIS_Acres,Pub_Access,Date_Est,Source_PAID',
+      outFields: 'OBJECTID,Unit_Nm,Des_Tp,Mang_Name,Mang_Type,Loc_Mang,GIS_Acres,Pub_Access,Date_Est,Source_PAID',
       returnGeometry: 'true',
       outSR: '4326',
       maxAllowableOffset: '0.001',
@@ -324,6 +327,8 @@ async function biomeFor(point, refresh) {
 // Parks without public interest for wildlife watching are left out (reported, not silently dropped).
 export function exclusionReason({ name, acres, hasWikipedia, isNps }) {
   if (/\bmuseum\b/i.test(name)) return 'museum'
+  // State land that is not a park to visit for wildlife (seen in Georgia's PAD-US records).
+  if (/\b(prison|correctional|boat ramp|fishing pier|fish hatchery|hatchery|public fishing area|shooting range|airport|golf course)\b/i.test(name)) return 'not a park (facility)'
   if (acres < 10) return 'under 10 acres'
   if (!hasWikipedia && !isNps) return 'no verified Wikipedia article (obscure)'
   return ''
@@ -472,6 +477,20 @@ export async function buildParks({ stateId, refresh = false }) {
         facts.website && { name: 'Wikidata', url: `https://www.wikidata.org/wiki/${summary.wikibase_item}`, use: 'Official website link', license: 'CC0' },
       ].filter(Boolean),
       generatedAt: new Date().toISOString().slice(0, 10),
+    }
+    // A park that crosses a state line (e.g. Okefenokee, FL/GA) has one page: combine the parts.
+    const existing = await readFile(path.join(ROOT, 'public', 'data', 'parks', `${slug}.json`), 'utf8').then(JSON.parse).catch(() => null)
+    const otherStates = (existing?.states || []).filter((code) => code !== state.code)
+    if (existing && otherStates.length && existing.name === name) {
+      const ownGeometry = detail.geometry
+      detail.states = [...new Set([...existing.states, state.code])].sort()
+      detail.parts = { ...(existing.parts || { [otherStates[0]]: { geometry: existing.geometry, acres: existing.acres, counties: existing.counties } }), [state.code]: { geometry: ownGeometry, acres, counties: detail.counties } }
+      detail.geometry = mergeGeometries(Object.values(detail.parts).map((part) => part.geometry))
+      detail.bbox = bbox(detail.geometry)
+      detail.acres = Object.values(detail.parts).reduce((sum, part) => sum + part.acres, 0)
+      detail.counties = Object.values(detail.parts).flatMap((part) => part.counties)
+      if (!detail.photos.length) detail.photos = existing.photos || []
+      if (existing.wildlife) detail.wildlife = existing.wildlife
     }
     await writeJson(`public/data/parks/${slug}.json`, detail)
     parks.push(detail)

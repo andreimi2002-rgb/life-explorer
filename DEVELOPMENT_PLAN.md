@@ -37,7 +37,7 @@ Road Trip America integration.
 6. **Labels:** "Endemic to <state>" (iNaturalist endemic), "<state> specialty" (the state holds most U.S. observations, from GBIF), "Only in <state> in the atlas so far" (clearly labelled as partial).
 7. **One command per state:** `npm run state -- --state=georgia` (or several: `--state=georgia,alabama,south-carolina`, run one after another, resumable, can run overnight). It finds the state ids by itself (iNaturalist place, GADM, Census FIPS), runs parks → species → links → sections → status check → search, marks the state "Available" on Home, and writes a one-page report: new parks and species, species shared with existing states, exclusions and why, and what to check by hand (missing photos, status disagreements).
 
-**Part 3 — Second state**
+**Part 3 — Second state** — done 2026-11-29: Georgia built with `npm run state` (65 parks, 1,071 species: 281 new, 790 shared with Florida; Okefenokee combined FL+GA; Gray's Reef sanctuary). Fixes found by this test: state parks detected by type under any state agency (Georgia codes it SDNR), facilities excluded (prisons, boat ramps, public fishing areas), parks crossing a state line combined, menu follows the current state.
 
 8. **Georgia** (neighbour, many shared species, Okefenokee), built with the command from step 7; check the report, then update the preview.
 
