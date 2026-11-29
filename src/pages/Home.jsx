@@ -1,7 +1,7 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { Suspense, lazy } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { ACTIVE_STATE, TopoLines, usePageTitle } from '../components/Layout.jsx'
-import { useData, useStates } from '../data.js'
+import { useData, useMergedData, useStates } from '../data.js'
 import { Skeleton } from '../components/Bits.jsx'
 import ParkCard from '../components/ParkCard.jsx'
 import SpeciesCard from '../components/SpeciesCard.jsx'
@@ -74,6 +74,22 @@ function Featured() {
   )
 }
 
+const MapView = lazy(() => import('../components/MapView.jsx'))
+
+/** Every park of every available state on one map. */
+function AllParksMap({ height = 520 }) {
+  const { states } = useStates()
+  const ids = states.filter((state) => state.status === 'active').map((state) => state.id)
+  const { status, data } = useMergedData(ids, 'parks.json')
+  const navigate = useNavigate()
+  if (!ids.length || status !== 'success') return <Skeleton count={1} />
+  return (
+    <Suspense fallback={<div className="map-loading">{t('common.loading')}</div>}>
+      <MapView parks={data.parks} height={height} label={t('home.mapLabel')} onSelect={(slug) => navigate(`/parks/${slug}`)} />
+    </Suspense>
+  )
+}
+
 export function StatesIndex() {
   usePageTitle(t('home.statesTitle'))
   return (
@@ -81,6 +97,7 @@ export function StatesIndex() {
       <div className="section-inner">
         <h1 className="section-title">{t('home.statesTitle')}</h1>
         <p className="section-lead">{t('states.lead')}</p>
+        <div className="all-map"><AllParksMap /></div>
         <StateGrid />
       </div>
     </section>
@@ -113,6 +130,16 @@ export default function Home() {
       <OfTheDay />
 
       <Featured />
+
+      <section className="section">
+        <div className="section-inner">
+          <div className="section-head">
+            <h2 className="section-title">{t('home.mapTitle')}</h2>
+            <Link className="text-link" to="/parks?view=map">{t('state.viewParks')} →</Link>
+          </div>
+          <AllParksMap height={460} />
+        </div>
+      </section>
 
       <section className="section how-section">
         <div className="section-inner">

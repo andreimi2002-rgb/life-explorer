@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { toQueryPolygons } from './lib/geo.js'
+import { bbox, bboxContains, pointInGeometry, toQueryPolygons } from './lib/geo.js'
 import { getJson, parseArgs, ROOT, writeJson } from './lib/http.js'
 import { claimValues, fetchWikidataClaims } from './lib/wiki.js'
 import { getState } from './states.js'
@@ -60,6 +60,45 @@ async function gbifKeysFromWikidata(records, refresh) {
   return keys
 }
 
+/** iNaturalist's former scientific names of a species, and the species it was split from. */
+async function formerNames(record, refresh) {
+  const names = new Set()
+  const taxon = await getJson(`https://api.inaturalist.org/v1/taxa/${record.id}?all_names=true`, { group: 'inaturalist', refresh, minIntervalMs: 1000 }).catch(() => null)
+  for (const item of taxon?.results?.[0]?.names || []) {
+    if (item.lexicon === 'scientific-names' && item.name !== record.scientificName && item.name.split(' ').length === 2) names.add(item.name)
+  }
+  const changes = await getJson(`https://api.inaturalist.org/v1/taxon_changes?taxon_id=${record.id}&per_page=10`, { group: 'inaturalist', refresh, minIntervalMs: 1000 }).catch(() => null)
+  for (const change of changes?.results || []) {
+    const outputs = (change.taxon_change_taxa || []).map((item) => item.taxon?.id)
+    if (/Split|Swap/.test(change.type || '') && outputs.includes(record.id) && change.taxon?.name && change.taxon.rank === 'species') names.add(change.taxon.name)
+  }
+  return [...names]
+}
+
+/** Other GBIF keys for each species: Wikidata's GBIF ID (P846) and its other scientific names (P225). */
+async function alternateGbifKeys(records, refresh) {
+  const qid = (record) => record.links?.wikidata?.split('/').pop()
+  const claims = await fetchWikidataClaims(records.map(qid), { refresh })
+  const keys = new Map()
+  for (const record of records) {
+    const found = []
+    const itemClaims = claims.get(qid(record))
+    for (const id of claimValues(itemClaims, 'P846')) {
+      const taxon = await getJson(`${GBIF}/species/${encodeURIComponent(id)}`, { group: 'gbif', refresh, ...GBIF_RATE }).catch(() => null)
+      if (taxon?.kingdom === 'Animalia') found.push(taxon.rank === 'SPECIES' ? taxon.key : taxon.speciesKey, taxon.acceptedKey)
+    }
+    for (const name of claimValues(itemClaims, 'P225')) {
+      if (typeof name !== 'string' || name === record.scientificName || name.split(' ').length !== 2) continue
+      const url = new URL(`${GBIF}/species/match`)
+      url.search = new URLSearchParams({ name, kingdom: 'Animalia', strict: 'true' })
+      const match = await getJson(url, { group: 'gbif', refresh, ...GBIF_RATE }).catch(() => null)
+      if (match?.matchType === 'EXACT' && match.rank === 'SPECIES') found.push(match.usageKey, match.acceptedUsageKey)
+    }
+    keys.set(record.slug, found.filter(Boolean))
+  }
+  return keys
+}
+
 function monthCounts(data) {
   const counts = Array(12).fill(0)
   for (const item of data.facets?.find((facet) => facet.field === 'MONTH')?.counts || []) {
@@ -106,7 +145,21 @@ export async function buildLinks({ stateId, refresh = false }) {
     if (!record.gbifKey && fallback.has(record.slug)) record.gbifKey = fallback.get(record.slug)
   }
   unmatched.splice(0, unmatched.length, ...records.filter((record) => !record.gbifKey).map((record) => `${record.name} (${record.scientificName})`))
-  const byKey = new Map(records.filter((record) => record.gbifKey).map((record) => [record.gbifKey, record]))
+  // Names change: GBIF often still files observations under an older name (Accipiter cooperii for
+  // Astur cooperii, Gallinula chloropus for G. galeata). Every key of the species is used together.
+  const alternates = await alternateGbifKeys(records, refresh)
+  for (const record of records) {
+    const keys = [record.gbifKey, ...(alternates.get(record.slug) || [])].filter(Boolean)
+    // Park counts are grouped by GBIF *species* key: a key GBIF files below species level
+    // (e.g. Gallinula galeata under G. chloropus) also needs its species key.
+    for (const key of [...keys]) {
+      const taxon = await getJson(`${GBIF}/species/${key}`, { group: 'gbif', refresh, ...GBIF_RATE }).catch(() => null)
+      if (taxon?.speciesKey) keys.push(taxon.speciesKey)
+    }
+    record.gbifKeys = [...new Set(keys)]
+  }
+  const byKey = new Map()
+  for (const record of records) for (const key of record.gbifKeys) if (!byKey.has(key)) byKey.set(key, record)
   const bySlug = new Map(records.map((record) => [record.slug, record]))
   console.log(`  matched ${byKey.size}, unmatched ${unmatched.length}`)
 
@@ -115,14 +168,65 @@ export async function buildLinks({ stateId, refresh = false }) {
   const monthly = new Map()
   const nationalCounts = new Map()
   for (const record of records.filter((item) => item.gbifKey)) {
+    const keys = record.gbifKeys.map((key) => ['taxonKey', String(key)])
     const data = await getJson(occurrenceUrl([
-      ['taxonKey', String(record.gbifKey)], ['gadmGid', state.gadm], ['facet', 'month'], ['facetLimit', '12'],
+      ...keys, ['gadmGid', state.gadm], ['facet', 'month'], ['facetLimit', '12'],
     ]), { group: 'gbif', refresh, ...GBIF_RATE })
     monthly.set(record.slug, monthCounts(data))
     // Share of all U.S. observations that come from this state ("<state> specialty" when most do).
-    const national = await getJson(occurrenceUrl([['taxonKey', String(record.gbifKey)], ['country', 'US']]), { group: 'gbif', refresh, ...GBIF_RATE })
+    const national = await getJson(occurrenceUrl([...keys, ['country', 'US']]), { group: 'gbif', refresh, ...GBIF_RATE })
     nationalCounts.set(record.slug, national.count)
   }
+  // Second pass for species still at 0 in the state: iNaturalist's former names, and for recent
+  // splits the species they were split from (only used inside this state, where it is the same animal).
+  // Trigger: GBIF finds far fewer observations in the state than iNaturalist (under 20%), a sign of a missed name.
+  const gbifTotal = (item) => (monthly.get(item.slug) || []).reduce((a, b) => a + b, 0)
+  const inatTotal = (item) => item.states?.[state.code]?.observations || 0
+  for (const record of records.filter((item) => item.gbifKey && gbifTotal(item) < 0.2 * inatTotal(item))) {
+    const former = await formerNames(record, refresh)
+    const extra = []
+    for (const name of former) {
+      const url = new URL(`${GBIF}/species/match`)
+      url.search = new URLSearchParams({ name, kingdom: 'Animalia', strict: 'true' })
+      const match = await getJson(url, { group: 'gbif', refresh, ...GBIF_RATE }).catch(() => null)
+      if (match?.matchType === 'EXACT') extra.push(match.speciesKey || match.acceptedUsageKey || match.usageKey)
+    }
+    const added = extra.filter((key) => key && !record.gbifKeys.includes(key))
+    if (!added.length) continue
+    record.gbifKeys.push(...added)
+    record.gbifFormerNames = former
+    for (const key of added) if (!byKey.has(key)) byKey.set(key, record)
+    const keys = record.gbifKeys.map((key) => ['taxonKey', String(key)])
+    const data = await getJson(occurrenceUrl([...keys, ['gadmGid', state.gadm], ['facet', 'month'], ['facetLimit', '12']]), { group: 'gbif', refresh, ...GBIF_RATE })
+    monthly.set(record.slug, monthCounts(data))
+    const national = await getJson(occurrenceUrl([...keys, ['country', 'US']]), { group: 'gbif', refresh, ...GBIF_RATE })
+    nationalCounts.set(record.slug, national.count)
+    console.log(`  ${record.name}: also searched as ${former.join(', ')}`)
+  }
+
+  // Last resort for species GBIF cannot file at species level (e.g. iNaturalist's "Astur cooperii" is
+  // read by GBIF as the genus Astur only): fetch their observation points by the exact name used and
+  // count them locally per month and per park.
+  const pointsBySlug = new Map()
+  for (const record of records.filter((item) => gbifTotal(item) < 0.2 * inatTotal(item))) {
+    const points = []
+    for (let offset = 0; offset < 6000; offset += 300) {
+      const page = await getJson(occurrenceUrl([
+        ['verbatimScientificName', record.scientificName], ['gadmGid', state.gadm], ['limit', '300'], ['offset', String(offset)],
+      ]).toString().replace('limit=0&', ''), { group: 'gbif', refresh, ...GBIF_RATE }).catch(() => null)
+      for (const item of page?.results || []) {
+        if (Number.isFinite(item.decimalLongitude) && Number.isFinite(item.decimalLatitude)) points.push([item.decimalLongitude, item.decimalLatitude, item.month])
+      }
+      if (!page || page.endOfRecords || !page.results?.length) break
+    }
+    if (points.length <= gbifTotal(record)) continue
+    pointsBySlug.set(record.slug, points)
+    const counts = Array(12).fill(0)
+    for (const [, , month] of points) if (month >= 1 && month <= 12) counts[month - 1] += 1
+    monthly.set(record.slug, counts)
+    console.log(`  ${record.name}: ${points.length} observation points by exact name`)
+  }
+
   const groupMonths = new Map()
   for (const record of records) {
     const counts = monthly.get(record.slug)
@@ -169,11 +273,18 @@ export async function buildLinks({ stateId, refresh = false }) {
         { field: 'MONTH', counts: monthCounts({ facets: [] }).map((_, i) => ({ name: String(i + 1), count: results.reduce((sum, item) => sum + monthCounts(item)[i], 0) })) },
       ],
     }
-    const found = []
+    const totals = new Map()
     for (const item of data.facets[0].counts) {
       const record = byKey.get(Number(item.name))
-      if (record && item.count >= MIN_PARK_OBSERVATIONS) found.push({ slug: record.slug, count: item.count })
+      if (record) totals.set(record.slug, (totals.get(record.slug) || 0) + item.count)
     }
+    // Species counted from their observation points (see above).
+    for (const [slug, points] of pointsBySlug) {
+      const box = bbox(park.geometry)
+      const inside = points.filter((point) => bboxContains(box, point) && pointInGeometry(point, park.geometry)).length
+      if (inside) totals.set(slug, (totals.get(slug) || 0) + inside)
+    }
+    const found = [...totals].filter(([, count]) => count >= MIN_PARK_OBSERVATIONS).map(([slug, count]) => ({ slug, count }))
     found.sort((a, b) => b.count - a.count)
     parkSpecies.set(entry.slug, found)
     const groups = {}
@@ -258,6 +369,10 @@ export async function buildLinks({ stateId, refresh = false }) {
   await writeJson(`public/data/states/${state.id}/parks.json`, parksIndex)
 
   const withParks = summary.species.filter((item) => item.parkCount).length
+  // Automatic check: a species seen 200+ times in the state but in no park almost always means a name mismatch.
+  report.commonWithoutPark = summary.species.filter((item) => !item.parkCount && item.observations >= 200)
+    .map((item) => `${item.name} (${item.scientificName}, ${item.observations} observations)`)
+  if (report.commonWithoutPark.length) console.warn(`! ${report.commonWithoutPark.length} common species are in no park: ${report.commonWithoutPark.slice(0, 8).join('; ')}`)
   await writeJson(`reports/links-${state.id}.json`, { generatedAt: new Date().toISOString().slice(0, 10), speciesWithParks: withParks, ...report })
   console.log(`Species seen in at least one park: ${withParks} of ${summary.species.length}; parks failed: ${report.failedParks.length}`)
 }

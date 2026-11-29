@@ -21,6 +21,8 @@ const en = {
   'home.howTitle': 'Two sections, one connection',
   'home.featuredAnimals': 'Meet the best-known animals',
   'home.featuredParks': 'Parks to start with',
+  'home.mapTitle': 'Every park in the atlas',
+  'home.mapLabel': 'Map of every park in the atlas',
   'home.how.species.title': 'Species',
   'home.how.species.text':
     'Mammals, birds, reptiles, amphibians, fish and well-known invertebrates. Each one with a verified photo, a description and its conservation status.',

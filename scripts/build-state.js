@@ -53,6 +53,7 @@ async function report(id, name, code) {
   const parksReport = await readJsonFile(path.join(ROOT, 'reports', `parks-${id}.json`), {})
   const speciesReport = await readJsonFile(path.join(ROOT, 'reports', `species-${id}.json`), {})
   const status = await readJsonFile(path.join(ROOT, 'reports', `status-check-${id}.json`), { disagreements: [] })
+  const links = await readJsonFile(path.join(ROOT, 'reports', `links-${id}.json`), {})
   let shared = 0
   for (const item of species.species) {
     const record = await readJsonFile(path.join(ROOT, 'public/data/species', `${item.slug}.json`), { states: {} })
@@ -80,6 +81,7 @@ async function report(id, name, code) {
     `- Left out: ${(speciesReport.noDescription || []).length} without a verified article, ${(speciesReport.noPhoto || []).length} without an open-licence photo`,
     '',
     '## To check by hand',
+    `- **Common species in no park (200+ observations — likely a name mismatch): ${(links.commonWithoutPark || []).length}**${(links.commonWithoutPark || []).length ? `: ${links.commonWithoutPark.slice(0, 15).join('; ')}` : ''}`,
     `- IUCN status disagreements: ${status.disagreements.length}${status.disagreements.length ? `: ${status.disagreements.map((item) => `${item.name} (${item.inaturalist} vs ${item.wikidata})`).join('; ')}` : ''}`,
     `- Parks without a photo (see above): add a hand-picked photo in scripts/curation/photos.json if wanted.`,
   ]
