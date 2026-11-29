@@ -1,0 +1,38 @@
+/* M4: parks ↔ species (animals in a park, parks of a species, month charts). */
+.chip-row.compact { margin: 12px 0 16px; }
+.chip-row.compact .chip { font-size: 14px; padding: 5px 12px; }
+.compact-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.compact-grid .species-card-body h3 { font-size: 16px; }
+.card-note { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--forest); }
+.subheading { font-size: 19px; margin: 26px 0 10px; }
+.where-block .subheading:first-child { margin-top: 4px; }
+.park-card-species { color: var(--forest) !important; font-weight: 600; }
+
+.month-bars { margin: 0; }
+.month-bars ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 120px; align-items: end; }
+.month-bars li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.month-bars .bar { width: 100%; max-width: 34px; background: #cfdccb; border-radius: 6px 6px 2px 2px; }
+.month-bars li.is-best .bar { background: var(--forest); }
+.month-bars .month { font-size: 12px; color: var(--muted); }
+.month-bars li.is-best .month { color: var(--forest-dark); font-weight: 700; }
+@media (max-width: 520px) { .month-rest { display: none; } }
+
+.park-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.park-rank a {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; gap: 12px; align-items: center;
+  padding: 8px 10px; border-radius: 10px; text-decoration: none; color: var(--ink);
+}
+.park-rank a:hover { background: var(--forest-soft); }
+.park-rank-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.park-rank-bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; }
+.park-rank-bar span { display: block; height: 100%; background: var(--ocean); border-radius: 999px; }
+.park-rank-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 520px) { .park-rank a { grid-template-columns: 1fr auto; } .park-rank-bar { display: none; } }
+
+/* ---------- M5: vertebrates | invertebrates ---------- */
+.kind-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; }
+.kind-tabs button { border: 0; background: none; padding: 9px 18px; border-radius: 10px; font: inherit; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+.kind-tabs button span { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.kind-tabs button.is-active { background: var(--white); color: var(--forest-dark); box-shadow: var(--shadow); }
+.kind-block { margin-bottom: 28px; }
+.kind-title { font-size: 24px; margin: 18px 0 6px; padding-left: 12px; border-left: 4px solid var(--ochre); }

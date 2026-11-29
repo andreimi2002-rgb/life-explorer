@@ -1,18 +1,29 @@
 {
-  "name": "life-explorer",
+  "name": "american-wildlife-atlas",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "coverage": "node scripts/coverage.js"
+    "coverage": "node scripts/coverage.js",
+    "data:parks": "node scripts/build-parks.js",
+    "data:search": "node scripts/build-search.js",
+    "data:species": "node scripts/build-species.js",
+    "data:links": "node scripts/build-links.js",
+    "data:all": "npm run data:parks -- --state=fl && npm run data:species -- --state=fl && npm run data:links -- --state=fl && npm run data:sections -- --state=fl && npm run check:status -- --state=fl && npm run data:search",
+    "check:status": "node scripts/check-status.js",
+    "data:sections": "node scripts/build-sections.js",
+    "data:outlines": "node scripts/build-outlines.js",
+    "state": "node scripts/build-state.js"
   },
   "dependencies": {
+    "maplibre-gl": "^6.20.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

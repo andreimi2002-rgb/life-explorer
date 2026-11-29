@@ -1,0 +1,51 @@
+/* Species list, cards, badges and species pages. Tokens come from styles.css. */
+
+.species-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.species-card {
+  display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.species-card:hover { border-color: #c9bd9f; transform: translateY(-2px); }
+.species-card-photo { aspect-ratio: 4 / 3; background: var(--cream); overflow: hidden; }
+.species-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.species-card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.species-card-body h3 { font-size: 18px; margin: 0; }
+.scientific { font-style: italic; color: var(--muted); font-size: 14px; margin: 0; font-family: var(--sans); font-weight: 400; }
+@media (prefers-reduced-motion: no-preference) { .species-card { transition: transform 0.15s, border-color 0.15s; } }
+@media (max-width: 520px) { .species-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .species-card-body h3 { font-size: 16px; } }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 2px; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; line-height: 1.5; }
+.badge-threat { background: #f6dcd6; color: #8c2b1c; }
+.badge-introduced { background: #f3e2c6; color: var(--ochre-text); }
+.badge-native { background: var(--forest-soft); color: var(--forest-dark); }
+.badge-danger { background: #3a2a1a; color: #f6e3c4; }
+
+.chip-icon { margin-right: 6px; }
+.check { display: inline-flex; align-items: center; gap: 8px; height: 42px; font-weight: 600; font-size: 15px; color: var(--ink-soft); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--forest); }
+.result-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.result-line .result-count { margin: 0; }
+.sort-field { font-size: 14px; color: var(--muted); }
+.sort-field select { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--white); color: var(--ink); }
+.more-row { display: flex; justify-content: center; margin-top: 24px; }
+.more-row .button-ghost { cursor: pointer; background: none; }
+
+.family-block { margin: 28px 0 8px; }
+.family-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; font-size: 22px; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.family-count { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--muted); background: var(--cream); padding: 1px 8px; border-radius: 999px; }
+
+.tree { display: flex; flex-direction: column; gap: 8px; }
+.tree details { background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
+.tree summary { cursor: pointer; padding: 12px 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; list-style: none; }
+.tree summary::before { content: '▸'; color: var(--forest); transition: transform 0.15s; }
+.tree details[open] > summary::before { transform: rotate(90deg); }
+.tree-order > summary strong { font-family: var(--serif); font-size: 19px; color: var(--forest-dark); }
+.tree-order { padding-bottom: 2px; }
+.tree-family { margin: 0 12px 10px; background: var(--paper) !important; }
+.tree-family .species-grid { padding: 0 14px 14px; }
+
+.species-latin { font-style: italic; font-size: 20px; color: var(--ink-soft); margin: 0 0 12px; }
+.group-badge { background: var(--forest) !important; }
+.danger-note { margin: 14px 0 0; padding: 10px 14px; background: #3a2a1a; color: #f6e3c4; border-radius: 10px; font-size: 15px; max-width: 520px; }
+.field-card dd .scientific { display: block; font-size: 13px; }

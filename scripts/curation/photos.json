@@ -1,0 +1,7 @@
+{
+  "_about": "Hand-picked photos that replace the automatic choice. species/parks: slug -> { \"commons\": \"File name on Wikimedia Commons\" }. The licence is still checked (CC0 / CC BY / CC BY-SA / public domain only); a file that fails the check is ignored.",
+  "species": {
+    "monarch": { "commons": "Monarch In May.jpg", "why": "The only open-licence iNaturalist photo shows a caterpillar." }
+  },
+  "parks": {}
+}

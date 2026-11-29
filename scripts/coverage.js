@@ -2,8 +2,8 @@
 // extinction signal. Runs separately from the site and writes a local report.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { loadWikipediaDescription } from '../src/wikipedia.js'
-import { resolvePhoto } from '../src/photos.js'
+import { loadWikipediaDescription } from './lib/wikipedia.js'
+import { resolvePhoto } from './lib/photos.js'
 
 const GBIF_API = 'https://api.gbif.org/v1'
 const BACKBONE_DATASET = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c'
