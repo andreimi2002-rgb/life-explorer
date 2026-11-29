@@ -31,7 +31,7 @@ Road Trip America integration.
 4b. **Biome label for every natural park** (e.g. subtropical wetland, pine flatwoods, coral reef & marine, coastal dunes, hardwood hammock): from EPA ecoregions intersected with the park boundary, plus a marine flag for mostly-water parks; badge on park cards and pages, and a filter in the park list.
 4c. **Clearer state borders on maps:** the state outline drawn from Census boundaries, neighbouring states dimmed.
 
-**Part 2 — Ready for many states**
+**Part 2 — Ready for many states** — done 2026-11-29: shared species pages merge states (tabs per state, U.S. mini map), labels Endemic / <state> specialty (≥50% of U.S. GBIF sightings) / Only in <state> so far, and `npm run state -- --state=<name>[,<name>…]` (ids resolved automatically, resumable, report in reports/state-<code>.md). Tested by rebuilding Florida: 279 specialties, 14 endemic.
 
 5. **Multi-state species:** build-species merges `states` into existing species files instead of replacing them; species page shows one tab per state and a U.S. map of the states where it occurs.
 6. **Labels:** "Endemic to <state>" (iNaturalist endemic), "<state> specialty" (the state holds most U.S. observations, from GBIF), "Only in <state> in the atlas so far" (clearly labelled as partial).

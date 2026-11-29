@@ -238,7 +238,9 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
     const names = [taxon.name, ...(taxon.ancestors || []).map((item) => item.name)]
     const commonName = taxon.preferred_common_name || ''
     let slug = slugify(commonName || taxon.name)
-    if (usedSlugs.has(slug)) slug = slugify(taxon.name)
+    // A page with this name may belong to another species (another state, same English name).
+    const owner = await readFile(path.join(ROOT, 'public', 'data', 'species', `${slug}.json`), 'utf8').then((text) => JSON.parse(text).id).catch(() => null)
+    if (usedSlugs.has(slug) || (owner && owner !== taxon.id)) slug = slugify(taxon.name)
     usedSlugs.add(slug)
     const conservation = conservationFor(taxon.conservation_statuses, placeId)
     const establishment = establishmentFor(taxon, placeId)
@@ -263,7 +265,7 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
       establishment,
       danger,
       prominence: prominence({ stateObservations: candidate.count, articleBytes, globalObservations: taxon.observations_count }),
-      states: { [state.code]: { observations: candidate.count } },
+      states: { [state.code]: { observations: candidate.count, establishment, prominence: prominence({ stateObservations: candidate.count, articleBytes, globalObservations: taxon.observations_count }) } },
       description: {
         text: page.extract,
         source: 'Wikipedia',
@@ -307,10 +309,28 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
   for (const file of await readdir(speciesDir).catch(() => [])) {
     if (keep.has(file)) continue
     const old = JSON.parse(await readFile(path.join(speciesDir, file), 'utf8'))
-    const codes = Object.keys(old.states || {})
-    if (codes.length === 1 && codes[0] === state.code && rebuilt.has(old.group)) await unlink(path.join(speciesDir, file))
+    if (!rebuilt.has(old.group) || !old.states?.[state.code]) continue
+    const codes = Object.keys(old.states)
+    if (codes.length === 1) {
+      await unlink(path.join(speciesDir, file))
+    } else {
+      // Still published by another state: only this state's section goes.
+      delete old.states[state.code]
+      await writeJson(`public/data/species/${file}`, old)
+    }
   }
-  for (const record of species) await writeJson(`public/data/species/${record.slug}.json`, record)
+  // Multi-state: a species page is shared. Keep the other states' sections; this state's section is replaced.
+  for (const record of species) {
+    const existing = await readFile(path.join(speciesDir, `${record.slug}.json`), 'utf8').then(JSON.parse).catch(() => null)
+    if (existing && existing.id === record.id) {
+      for (const [code, value] of Object.entries(existing.states || {})) {
+        if (code !== state.code) record.states[code] = value
+      }
+      if (existing.sections && !record.sections) record.sections = existing.sections
+      record.prominence = Math.max(record.prominence, existing.prominence || 0)
+    }
+    await writeJson(`public/data/species/${record.slug}.json`, record)
+  }
 
   const summaryFile = `public/data/states/${state.id}/species.json`
   let previous = []
@@ -330,7 +350,7 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
     order: item.taxonomy.order,
     family: item.taxonomy.family,
     observations: item.states[state.code].observations,
-    prominence: item.prominence,
+    prominence: item.states[state.code].prominence, // this state's order
     thumb: smallThumb(item.photos[0]),
     iucn: item.conservation.iucn,
     esa: item.conservation.esa,

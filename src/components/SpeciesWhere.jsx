@@ -10,11 +10,24 @@ const SHOWN = 8
 /** "Where to see it": best months in the state and the parks where the species is observed. */
 export default function SpeciesWhere({ item, states }) {
   const [expanded, setExpanded] = useState(false)
-  const entries = Object.entries(item.states)
-  if (!entries.some(([, value]) => value.parks || value.months)) {
+  const allEntries = Object.entries(item.states)
+  // Several states: one tab per state, the state where it is seen most first.
+  const sorted = [...allEntries].sort((a, b) => (b[1].observations || 0) - (a[1].observations || 0))
+  const [tab, setTab] = useState(sorted[0]?.[0])
+  if (!allEntries.some(([, value]) => value.parks || value.months)) {
     return <PendingNotice>{t('speciesPage.wherePending')}</PendingNotice>
   }
-  return entries.map(([code, value]) => {
+  const entries = sorted.filter(([code]) => sorted.length === 1 || code === tab)
+  const tabs = sorted.length > 1 && (
+    <div className="kind-tabs state-tabs" role="tablist" aria-label={t('speciesPage.stateTabs')}>
+      {sorted.map(([code]) => (
+        <button key={code} type="button" role="tab" aria-selected={tab === code} className={tab === code ? 'is-active' : ''} onClick={() => { setTab(code); setExpanded(false) }}>
+          {states.find((entry) => entry.code === code)?.name || code}
+        </button>
+      ))}
+    </div>
+  )
+  return [tabs, ...entries.map(([code, value]) => {
     const stateName = states.find((entry) => entry.code === code)?.name || code
     const parks = value.parks || []
     const shown = expanded ? parks : parks.slice(0, SHOWN)
@@ -63,5 +76,5 @@ export default function SpeciesWhere({ item, states }) {
         <p className="attribution">{t('speciesPage.parksNote')}</p>
       </div>
     )
-  })
+  })]
 }

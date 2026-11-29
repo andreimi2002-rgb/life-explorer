@@ -9,6 +9,7 @@ import NotFound from './NotFound.jsx'
 import PhotoFrame from '../components/PhotoFrame.jsx'
 import { ReadMore, Skeleton } from '../components/Bits.jsx'
 import SpeciesWhere from '../components/SpeciesWhere.jsx'
+import { StateLabels, UsMiniMap } from '../components/StateLabels.jsx'
 
 function PhotoFigure({ photo, alt, className = '' }) {
   return (
@@ -70,6 +71,7 @@ export default function SpeciesPage() {
             <h1>{item.name}</h1>
             <p className="species-latin">{item.scientificName}</p>
             <StatusBadges item={item} full />
+            <StateLabels item={item} states={states} />
             {item.danger && <p className="danger-note">⚠ {item.danger}</p>}
           </div>
           <PhotoFigure photo={photo} alt={item.name} className="park-hero-photo" />
@@ -138,6 +140,11 @@ export default function SpeciesPage() {
               ))}
               <div><dt>{t('speciesPage.origin')}</dt><dd>{t(ORIGIN_TEXT[item.establishment] || ORIGIN_TEXT.unknown)}</dd></div>
             </dl>
+          </section>
+
+          <section className="panel">
+            <h2>{t('labels.foundIn')}</h2>
+            <UsMiniMap present={Object.keys(item.states)} states={states} />
           </section>
 
           <section className="panel facts">

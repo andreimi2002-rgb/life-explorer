@@ -16,7 +16,8 @@
     "data:all": "npm run data:parks -- --state=fl && npm run data:species -- --state=fl && npm run data:links -- --state=fl && npm run data:sections -- --state=fl && npm run check:status -- --state=fl && npm run data:search",
     "check:status": "node scripts/check-status.js",
     "data:sections": "node scripts/build-sections.js",
-    "data:outlines": "node scripts/build-outlines.js"
+    "data:outlines": "node scripts/build-outlines.js",
+    "state": "node scripts/build-state.js"
   },
   "dependencies": {
     "maplibre-gl": "^6.20.0",

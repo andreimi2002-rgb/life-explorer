@@ -113,11 +113,15 @@ export async function buildLinks({ stateId, refresh = false }) {
   // 2. Monthly observations in the state, per species, compared with the species' group.
   console.log('Seasonality…')
   const monthly = new Map()
+  const nationalCounts = new Map()
   for (const record of records.filter((item) => item.gbifKey)) {
     const data = await getJson(occurrenceUrl([
       ['taxonKey', String(record.gbifKey)], ['gadmGid', state.gadm], ['facet', 'month'], ['facetLimit', '12'],
     ]), { group: 'gbif', refresh, ...GBIF_RATE })
     monthly.set(record.slug, monthCounts(data))
+    // Share of all U.S. observations that come from this state ("<state> specialty" when most do).
+    const national = await getJson(occurrenceUrl([['taxonKey', String(record.gbifKey)], ['country', 'US']]), { group: 'gbif', refresh, ...GBIF_RATE })
+    nationalCounts.set(record.slug, national.count)
   }
   const groupMonths = new Map()
   for (const record of records) {
@@ -208,6 +212,9 @@ export async function buildLinks({ stateId, refresh = false }) {
       ...record.states[state.code],
       parks,
       months: counts ? { counts, index: season.index, best: season.best } : null,
+      usShare: counts && nationalCounts.get(record.slug) >= 50
+        ? Math.round((counts.reduce((a, b) => a + b, 0) / nationalCounts.get(record.slug)) * 1000) / 1000
+        : null,
     }
     await writeJson(`public/data/species/${record.slug}.json`, record)
   }
