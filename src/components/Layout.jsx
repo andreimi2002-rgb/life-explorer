@@ -94,11 +94,10 @@ export default function Layout() {
   const { pathname } = useLocation()
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
-  const current = useCurrentStateSlug(pathname)
   const nav = [
-    [`/states/${current}`, t('nav.states')],
-    [`/states/${current}/parks`, t('nav.parks')],
-    [`/states/${current}/species`, t('nav.species')],
+    ['/states', t('nav.states')],
+    ['/parks', t('nav.parks')],
+    ['/species', t('nav.species')],
     ['/sources', t('nav.sources')],
   ]
 

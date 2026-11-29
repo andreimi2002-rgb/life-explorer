@@ -74,6 +74,19 @@ function Featured() {
   )
 }
 
+export function StatesIndex() {
+  usePageTitle(t('home.statesTitle'))
+  return (
+    <section className="section">
+      <div className="section-inner">
+        <h1 className="section-title">{t('home.statesTitle')}</h1>
+        <p className="section-lead">{t('states.lead')}</p>
+        <StateGrid />
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   usePageTitle('')
   return (

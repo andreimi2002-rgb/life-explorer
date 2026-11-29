@@ -107,7 +107,9 @@ for (const query of String(args.state).split(',')) {
   }
   // Available on the site, then the shared files (search, featured, of-the-day).
   const fresh = JSON.parse(await readFile(statesFile, 'utf8'))
-  fresh.states.find((item) => item.code === config.code).status = 'active'
+  const entry = fresh.states.find((item) => item.code === config.code)
+  if (entry.status !== 'active' || !entry.activatedAt) entry.activatedAt = new Date().toISOString()
+  entry.status = 'active'
   await writeFile(statesFile, `${JSON.stringify(fresh, null, 2)}\n`)
   run('build-search.js', id)
   await report(id, config.name, config.code)

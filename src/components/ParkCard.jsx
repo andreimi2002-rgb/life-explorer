@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { t } from '../i18n.js'
 import { BIOME_ICONS, PARK_TYPE_COLORS, formatAcres } from '../parks.js'
 import PhotoFrame from './PhotoFrame.jsx'
+import { StateCodes } from './Scope.jsx'
 
-export default function ParkCard({ park }) {
+export default function ParkCard({ park, showStates = false }) {
   return (
     <Link className="park-card" to={`/parks/${park.slug}`}>
       {park.thumb ? (
@@ -19,6 +20,7 @@ export default function ParkCard({ park }) {
       )}
       <div className="park-card-body">
         <h3>{park.name}</h3>
+        {showStates && <StateCodes codes={park.stateCodes || park.states} />}
         <p className="park-card-meta">{park.counties.slice(0, 2).join(', ')}{park.counties.length > 2 ? ` +${park.counties.length - 2}` : ''}</p>
         {park.biome && <p className="biome-tag" title={park.biome.ecoregion}>{BIOME_ICONS[park.biome.name] || '◆'} {park.biome.ecoregion || park.biome.name}</p>}
         <p className="park-card-meta">{formatAcres(park.acres)}</p>

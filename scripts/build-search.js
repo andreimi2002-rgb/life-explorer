@@ -10,6 +10,28 @@ const stateNames = Object.fromEntries(statesFile.states.map((state) => [state.co
 const items = []
 const seen = new Set()
 
+// Species brought by the most recently added state ("New" until the next state arrives).
+const active = statesFile.states.filter((state) => state.status === 'active' && state.activatedAt)
+  .sort((a, b) => a.activatedAt.localeCompare(b.activatedAt))
+const latest = active.length > 1 ? active.at(-1) : null
+let newCount = 0
+for (const state of active) {
+  const file = path.join(ROOT, 'public', 'data', 'states', state.code.toLowerCase(), 'species.json')
+  let summary
+  try { summary = JSON.parse(await readFile(file, 'utf8')) } catch { continue }
+  for (const item of summary.species) {
+    let isNew = false
+    if (latest && state.code === latest.code) {
+      const record = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'species', `${item.slug}.json`), 'utf8'))
+      isNew = Object.keys(record.states).length === 1
+    }
+    if (isNew) { item.isNew = true; newCount += 1 } else delete item.isNew
+  }
+  summary.newIn = latest && state.code === latest.code ? latest.code : undefined
+  await writeJson(path.relative(ROOT, file), summary)
+}
+console.log(latest ? `New in ${latest.name}: ${newCount} species` : 'New: none (only one state)')
+
 for (const stateId of await readdir(path.join(ROOT, 'public', 'data', 'states')).catch(() => [])) {
   const parksFile = path.join(ROOT, 'public', 'data', 'states', stateId, 'parks.json')
   let data

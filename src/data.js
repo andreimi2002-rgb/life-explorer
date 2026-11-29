@@ -33,3 +33,56 @@ export function useStates() {
   const result = useData('states.json')
   return { ...result, states: result.data?.states || [] }
 }
+
+function mergeSpecies(results, codes) {
+  const groups = []
+  const bySlug = new Map()
+  results.forEach((data, i) => {
+    for (const group of data.groups || []) if (!groups.some((item) => item.id === group.id)) groups.push(group)
+    for (const item of data.species || []) {
+      const seen = bySlug.get(item.slug)
+      if (!seen) {
+        bySlug.set(item.slug, { ...item, stateCodes: [codes[i]] })
+      } else {
+        seen.stateCodes.push(codes[i])
+        seen.observations = (seen.observations || 0) + (item.observations || 0)
+        seen.parkCount = (seen.parkCount || 0) + (item.parkCount || 0)
+        seen.prominence = Math.max(seen.prominence || 0, item.prominence || 0)
+        seen.isNew = seen.isNew || item.isNew
+      }
+    }
+  })
+  const species = [...bySlug.values()].sort((a, b) => b.prominence - a.prominence)
+  return { groups, species, generatedAt: results.map((data) => data.generatedAt).sort().at(-1) }
+}
+
+function mergeParks(results, codes) {
+  const bySlug = new Map()
+  results.forEach((data, i) => {
+    for (const park of data.parks || []) {
+      const seen = bySlug.get(park.slug)
+      if (!seen) bySlug.set(park.slug, { ...park, stateCodes: [codes[i]] })
+      else seen.stateCodes.push(codes[i])
+    }
+  })
+  return { parks: [...bySlug.values()], generatedAt: results.map((data) => data.generatedAt).sort().at(-1) }
+}
+
+/** One state's file, or several states' files combined (species and parks lists). */
+export function useMergedData(ids, file) {
+  const key = `${ids.join(',')}|${file}`
+  const [state, setState] = useState({ status: 'loading', data: null, error: '' })
+  useEffect(() => {
+    let active = true
+    setState({ status: 'loading', data: null, error: '' })
+    Promise.all(ids.map((id) => loadData(`states/${id}/${file}`)))
+      .then((results) => {
+        const codes = ids.map((id) => id.toUpperCase())
+        const data = file === 'species.json' ? mergeSpecies(results, codes) : mergeParks(results, codes)
+        if (active) setState({ status: 'success', data, error: '' })
+      })
+      .catch((error) => active && setState({ status: 'error', data: null, error: error.message }))
+    return () => { active = false }
+  }, [key])
+  return state
+}

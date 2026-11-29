@@ -1,13 +1,15 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../components/Layout.jsx'
-import { useData } from '../data.js'
+import { useMergedData } from '../data.js'
 import { t } from '../i18n.js'
 import ParkCard from '../components/ParkCard.jsx'
 import { PARK_TYPE_COLORS, PARK_TYPE_ORDER } from '../parks.js'
 import { normalizeText } from '../search.js'
-import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+import { PageHeader, StateGate } from './StatePage.jsx'
 import { Skeleton } from '../components/Bits.jsx'
+import { ScopeSwitcher, useScope } from '../components/Scope.jsx'
+import NotFound from './NotFound.jsx'
 import { RandomButton } from '../components/Discover.jsx'
 
 // Cards rendered at a time: keeps phones (iOS Safari) well within their memory limits.
@@ -16,7 +18,7 @@ const PAGE = 24
 const MapView = lazy(() => import('../components/MapView.jsx'))
 
 function ParksExplorer({ state }) {
-  const { status, data, error } = useData(`states/${state.id}/parks.json`)
+  const { status, data, error } = useMergedData(state.ids, 'parks.json')
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const type = params.get('type') || ''
@@ -105,7 +107,7 @@ function ParksExplorer({ state }) {
       ) : filtered.length ? (
         <>
           <ul className="park-grid">
-            {filtered.slice(0, shown).map((park) => <li key={park.slug}><ParkCard park={park} /></li>)}
+            {filtered.slice(0, shown).map((park) => <li key={park.slug}><ParkCard park={park} showStates={state.all} /></li>)}
           </ul>
           {shown < filtered.length && (
             <div className="more-row">
@@ -124,21 +126,21 @@ function ParksExplorer({ state }) {
 }
 
 export default function ParksPage() {
-  const { state } = useStateBySlug()
-  usePageTitle(state ? t('parks.title', { state: state.name }) : '')
-  return (
-    <StateGate>
-      {(active) => (
-        <>
-          <PageHeader kicker={active.name} title={t('parks.title', { state: active.name })}>
-            <p className="page-lead">{t('parks.lead')}</p>
-            <div className="header-actions"><RandomButton kind="park" label={t('daily.randomPark')} /></div>
-          </PageHeader>
-          <div className="section-inner section-tight">
-            <ParksExplorer state={active} />
-          </div>
-        </>
-      )}
-    </StateGate>
+  const { status, scope, active } = useScope()
+  usePageTitle(scope ? (scope.all ? t('parks.titleAll') : t('parks.title', { state: scope.name })) : '')
+  if (status === 'missing') return <NotFound />
+  if (!scope) return <div className="section-inner section"><Skeleton count={8} /></div>
+  const body = (
+    <>
+      <PageHeader kicker={scope.all ? t('scope.kickerAll') : scope.name} title={scope.all ? t('parks.titleAll') : t('parks.title', { state: scope.name })}>
+        <p className="page-lead">{t('parks.lead')}</p>
+        <ScopeSwitcher base="parks" active={active} />
+        <div className="header-actions"><RandomButton kind="park" label={t('daily.randomPark')} /></div>
+      </PageHeader>
+      <div className="section-inner section-tight">
+        <ParksExplorer key={scope.ids.join(',')} state={scope} />
+      </div>
+    </>
   )
+  return scope.all ? body : <StateGate>{() => body}</StateGate>
 }

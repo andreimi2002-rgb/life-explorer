@@ -7,6 +7,8 @@ export const PARK_TYPE_ORDER = [
   'national-forest',
   'state-park',
   'national-marine-sanctuary',
+  'national-recreation-area',
+  'national-historic-park',
 ]
 
 export const PARK_TYPE_COLORS = {
@@ -17,6 +19,8 @@ export const PARK_TYPE_COLORS = {
   'national-forest': '#2f6b4f',
   'state-park': '#3d8a7a',
   'national-marine-sanctuary': '#2a7fa8',
+  'national-recreation-area': '#4a8f3c',
+  'national-historic-park': '#8a6a3d',
   other: '#6b766f',
 }
 

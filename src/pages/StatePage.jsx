@@ -117,8 +117,18 @@ function StateWildlife({ state }) {
   if (status === 'error') return <PendingNotice>{t('state.speciesPending', { state: state.name })}</PendingNotice>
   const species = data.species
   const base = `/states/${state.slug}/species`
+  const fresh = species.filter((item) => item.isNew)
   return (
     <>
+      {fresh.length > 0 && (
+        <SpeciesShelf
+          title={t('state.newTitle', { state: state.name })}
+          lead={t('state.newLead', { state: state.name })}
+          items={fresh.slice(0, 8)}
+          link={`${base}?new=1`}
+          linkLabel={t('state.viewAll')}
+        />
+      )}
       {KINDS.map((kind) => {
         const members = species.filter((item) => (item.kind || 'vertebrate') === kind)
         if (!members.length) return null

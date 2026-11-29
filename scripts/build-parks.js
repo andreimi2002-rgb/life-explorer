@@ -23,7 +23,7 @@ const WIKIMEDIA = { minIntervalMs: 1500 }
 // Which PAD-US units are parks for the atlas (generic PAD-US codes, valid for every state).
 // State parks are found by type (state park, recreation area, historic site) under any state agency,
 // because each state codes its park agency differently (Florida SPR, Georgia SDNR…).
-export const PADUS_WHERE = "((Mang_Name='NPS' AND Des_Tp IN ('NP','NCA','NLS')) OR Des_Tp IN ('NWR','NF') OR Mang_Name='SPR' OR (Mang_Type='STAT' AND Des_Tp IN ('SP','SREC','SHCA')))"
+export const PADUS_WHERE = "((Mang_Name='NPS') OR Des_Tp IN ('NWR','NF') OR Mang_Name='SPR' OR (Mang_Type='STAT' AND Des_Tp IN ('SP','SREC','SHCA')))"
 
 export const PARK_TYPES = {
   'national-park': 'National Park',
@@ -33,6 +33,8 @@ export const PARK_TYPES = {
   'national-forest': 'National Forest',
   'state-park': 'State Park',
   'national-marine-sanctuary': 'National Marine Sanctuary',
+  'national-recreation-area': 'National Recreation Area',
+  'national-historic-park': 'Historic park (NPS)',
   other: 'Protected area',
 }
 
@@ -40,6 +42,8 @@ export function parkType({ Des_Tp: designation, Mang_Name: manager, Mang_Type: m
   if (manager === 'NPS' && designation === 'NP') return 'national-park'
   if (manager === 'NPS' && designation === 'NLS') return 'national-seashore'
   if (manager === 'NPS' && /preserve/i.test(name)) return 'national-preserve'
+  if (manager === 'NPS' && (designation === 'NRA' || /recreation area/i.test(name))) return 'national-recreation-area'
+  if (manager === 'NPS') return 'national-historic-park'
   if (designation === 'NWR') return 'national-wildlife-refuge'
   if (designation === 'NF') return 'national-forest'
   if (manager === 'SPR' || (managerType === 'STAT' && ['SP', 'SREC', 'SHCA'].includes(designation))) return 'state-park'
@@ -325,7 +329,9 @@ async function biomeFor(point, refresh) {
 }
 
 // Parks without public interest for wildlife watching are left out (reported, not silently dropped).
-export function exclusionReason({ name, acres, hasWikipedia, isNps }) {
+export function exclusionReason({ name, acres, hasWikipedia, isNps, type = '' }) {
+  // Historic NPS units count only when they also hold sizeable natural land.
+  if (type === 'national-historic-park' && acres < 1000) return 'small historic site'
   if (/\bmuseum\b/i.test(name)) return 'museum'
   // State land that is not a park to visit for wildlife (seen in Georgia's PAD-US records).
   if (/\b(prison|correctional|boat ramp|fishing pier|fish hatchery|hatchery|public fishing area|shooting range|airport|golf course)\b/i.test(name)) return 'not a park (facility)'
@@ -408,7 +414,7 @@ export async function buildParks({ stateId, refresh = false }) {
 
     const nps = npsParks.find((park) => normalize(park.fullName) === normalize(name))
     const summary = wiki.match
-    const excluded = exclusionReason({ name, acres, hasWikipedia: Boolean(summary), isNps: Boolean(nps) })
+    const excluded = exclusionReason({ name, acres, hasWikipedia: Boolean(summary), isNps: Boolean(nps), type })
     if (excluded) {
       report.excluded.push(`${name} (${excluded}${summary ? '' : `; ${wiki.reason}`})`)
       continue

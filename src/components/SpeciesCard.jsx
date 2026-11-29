@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { t } from '../i18n.js'
 import { GROUP_ICONS, IUCN_LABELS } from '../species.js'
 import PhotoFrame from './PhotoFrame.jsx'
+import { StateCodes } from './Scope.jsx'
 
 export function StatusBadges({ item, full = false }) {
   const badges = []
@@ -19,14 +20,15 @@ export function StatusBadges({ item, full = false }) {
   return badges.length ? <span className="badge-row">{badges}</span> : null
 }
 
-export default function SpeciesCard({ item, note = '' }) {
+export default function SpeciesCard({ item, note = '', showStates = false }) {
   return (
     <Link className="species-card" to={`/species/${item.slug}`}>
       {item.thumb
         ? <PhotoFrame src={item.thumb.url} ratio={4 / 3} className="species-card-photo" />
         : <div className="species-card-photo"><div className="park-card-placeholder" aria-hidden="true">{GROUP_ICONS[item.group]}</div></div>}
       <div className="species-card-body">
-        <h3>{item.name}</h3>
+        <h3>{item.isNew && <span className="badge badge-new">{t('species.new')}</span>}{item.name}</h3>
+        {showStates && item.stateCodes?.length > 0 && <StateCodes codes={item.stateCodes} />}
         <p className="scientific">{item.scientificName}</p>
         <StatusBadges item={item} />
         {note && <p className="card-note">{note}</p>}

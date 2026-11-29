@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../components/Layout.jsx'
 import SpeciesCard from '../components/SpeciesCard.jsx'
-import { useData } from '../data.js'
+import { useData, useMergedData } from '../data.js'
 import { t } from '../i18n.js'
 import { normalizeText } from '../search.js'
 import { GROUP_ICONS, KINDS, countKinds, groupBy, kindOfGroup } from '../species.js'
-import { PageHeader, StateGate, useStateBySlug } from './StatePage.jsx'
+import { PageHeader, StateGate } from './StatePage.jsx'
 import { Skeleton } from '../components/Bits.jsx'
+import { ScopeSwitcher, useScope } from '../components/Scope.jsx'
+import NotFound from './NotFound.jsx'
 import { RandomButton } from '../components/Discover.jsx'
 
 const PAGE = 60
@@ -15,7 +17,7 @@ const PAGE = 60
 function CardGrid({ items }) {
   return (
     <ul className="species-grid">
-      {items.map((item) => <li key={item.slug}><SpeciesCard item={item} /></li>)}
+      {items.map((item) => <li key={item.slug}><SpeciesCard item={item} showStates /></li>)}
     </ul>
   )
 }
@@ -62,7 +64,7 @@ function TreeView({ items }) {
 }
 
 function SpeciesExplorer({ state }) {
-  const { status, data, error } = useData(`states/${state.id}/species.json`)
+  const { status, data, error } = useMergedData(state.ids, 'species.json')
   const [params, setParams] = useSearchParams()
   const [shown, setShown] = useState(PAGE)
   const group = params.get('group') || ''
@@ -74,7 +76,8 @@ function SpeciesExplorer({ state }) {
   const view = params.get('view') || (group ? 'family' : 'list')
   const sort = params.get('sort') || 'known'
   const parkSlug = params.get('park') || ''
-  const parksData = useData(`states/${state.id}/parks.json`)
+  const parksData = useMergedData(state.ids, 'parks.json')
+  const newOnly = params.get('new') === '1'
   const parkData = useData(parkSlug ? `parks/${parkSlug}.json` : 'states.json')
   const parkSet = useMemo(() => (parkSlug && parkData.data?.wildlife ? new Set(parkData.data.wildlife.species.map((entry) => entry.slug)) : null), [parkSlug, parkData.data])
 
@@ -94,6 +97,7 @@ function SpeciesExplorer({ state }) {
     const terms = normalizeText(text).split(' ').filter(Boolean)
     const list = all.filter((item) => (
       (!parkSlug || (parkSet && parkSet.has(item.slug))) &&
+      (!newOnly || item.isNew) &&
       (!group || item.group === group) &&
       (!threatened || (item.threatened && item.establishment !== 'introduced')) &&
       (!dangerous || item.dangerous) &&
@@ -101,7 +105,8 @@ function SpeciesExplorer({ state }) {
       terms.every((term) => normalizeText(`${item.name} ${item.scientificName}`).includes(term))
     ))
     return sort === 'az' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list
-  }, [all, group, threatened, dangerous, origin, text, sort, parkSlug, parkSet])
+  }, [all, group, threatened, dangerous, origin, text, sort, parkSlug, parkSet, newOnly])
+  const newCount = everything.filter((item) => item.isNew).length
   const kindGroups = (data?.groups || []).filter((item) => (item.kind || 'vertebrate') === kind)
   const switchKind = (next) => {
     const nextParams = new URLSearchParams(params)
@@ -156,6 +161,12 @@ function SpeciesExplorer({ state }) {
               ))}
             </select>
           </label>
+          {newCount > 0 && (
+            <label className="check">
+              <input type="checkbox" checked={newOnly} onChange={(event) => setParam('new', event.target.checked ? '1' : '')} />
+              {t('species.filterNew', { n: newCount })}
+            </label>
+          )}
           <label className="check">
             <input type="checkbox" checked={threatened} onChange={(event) => setParam('threatened', event.target.checked ? '1' : '')} />
             {t('species.filterThreatened')}
@@ -207,21 +218,21 @@ function SpeciesExplorer({ state }) {
 }
 
 export default function SpeciesListPage() {
-  const { state } = useStateBySlug()
-  usePageTitle(state ? t('species.titleState', { state: state.name }) : t('species.title'))
-  return (
-    <StateGate>
-      {(active) => (
-        <>
-          <PageHeader kicker={active.name} title={t('species.titleState', { state: active.name })}>
-            <p className="page-lead">{t('species.lead')}</p>
-            <div className="header-actions"><RandomButton kind="species" label={t('daily.randomAnimal')} /></div>
-          </PageHeader>
-          <div className="section-inner section-tight">
-            <SpeciesExplorer state={active} />
-          </div>
-        </>
-      )}
-    </StateGate>
+  const { status, scope, active } = useScope()
+  usePageTitle(scope ? t('species.titleState', { state: scope.name }) : t('species.title'))
+  if (status === 'missing') return <NotFound />
+  if (!scope) return <div className="section-inner section"><Skeleton count={8} /></div>
+  const body = (
+    <>
+      <PageHeader kicker={scope.all ? t('scope.kickerAll') : scope.name} title={scope.all ? t('species.titleAll') : t('species.titleState', { state: scope.name })}>
+        <p className="page-lead">{t('species.lead')}</p>
+        <ScopeSwitcher base="species" active={active} />
+        <div className="header-actions"><RandomButton kind="species" label={t('daily.randomAnimal')} /></div>
+      </PageHeader>
+      <div className="section-inner section-tight">
+        <SpeciesExplorer key={scope.ids.join(',')} state={scope} />
+      </div>
+    </>
   )
+  return scope.all ? body : <StateGate>{() => body}</StateGate>
 }
