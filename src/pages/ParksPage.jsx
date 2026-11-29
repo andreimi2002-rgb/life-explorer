@@ -20,6 +20,7 @@ function ParksExplorer({ state }) {
   const county = params.get('county') || ''
   const text = params.get('q') || ''
   const view = params.get('view') === 'map' ? 'map' : 'list'
+  const biome = params.get('biome') || ''
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params)
@@ -36,9 +37,11 @@ function ParksExplorer({ state }) {
     return parks.filter((park) => (
       (!type || park.type === type) &&
       (!county || park.counties.includes(county)) &&
+      (!biome || park.biome?.ecoregion === biome || park.biome?.name === biome) &&
       terms.every((term) => normalizeText(park.name).includes(term))
     ))
-  }, [parks, type, county, text])
+  }, [parks, type, county, text, biome])
+  const biomes = useMemo(() => [...new Set(parks.map((park) => park.biome?.ecoregion).filter(Boolean))].sort(), [parks])
 
   if (status === 'loading') return <Skeleton count={8} />
   if (status === 'error') return <p className="error-text" role="alert">{error}</p>
@@ -75,6 +78,13 @@ function ParksExplorer({ state }) {
               {counties.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
+          <label className="field">
+            <span>{t('parks.filterBiome')}</span>
+            <select value={biome} onChange={(event) => setParam('biome', event.target.value)}>
+              <option value="">{t('parks.allBiomes')}</option>
+              {biomes.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
           <div className="view-toggle" role="group" aria-label={t('parks.view')}>
             <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'is-active' : ''} onClick={() => setParam('view', '')}>{t('parks.viewList')}</button>
             <button type="button" aria-pressed={view === 'map'} className={view === 'map' ? 'is-active' : ''} onClick={() => setParam('view', 'map')}>{t('parks.viewMap')}</button>
@@ -85,7 +95,7 @@ function ParksExplorer({ state }) {
 
       {view === 'map' ? (
         <Suspense fallback={<div className="map-loading">{t('common.loading')}</div>}>
-          <MapView parks={filtered} height={560} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
+          <MapView stateCode={state.code} parks={filtered} height={560} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
         </Suspense>
       ) : filtered.length ? (
         <ul className="park-grid">

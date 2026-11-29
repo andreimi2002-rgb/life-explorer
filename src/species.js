@@ -22,6 +22,17 @@ export const GROUP_ICONS = {
   'corals-anemones': '🪸',
   jellyfish: '🪼',
   'sea-stars-urchins': '⭐',
+  'flies-mosquitoes': '🪰',
+  'horseshoe-crabs-myriapods': '🐛',
+  'ticks': '🕷',
+  'worms-leeches': '🪱',
+  'sponges': '🧽',
+  'comb-jellies': '💠',
+  'lacewings-antlions': '🌱',
+  'cockroaches-termites': '🪳',
+  'mayflies': '🦟',
+  'earwigs': '✂️',
+  'sea-squirts': '🫧',
 }
 
 export const KINDS = ['vertebrate', 'invertebrate']

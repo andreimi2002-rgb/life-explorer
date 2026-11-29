@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ExternalIcon, usePageTitle } from '../components/Layout.jsx'
 import { useData, useStates } from '../data.js'
 import { t } from '../i18n.js'
-import { PARK_TYPE_COLORS, formatAcres } from '../parks.js'
+import { BIOME_ICONS, PARK_TYPE_COLORS, formatAcres } from '../parks.js'
 import NotFound from './NotFound.jsx'
 import PhotoFrame from '../components/PhotoFrame.jsx'
 import { ReadMore, Skeleton } from '../components/Bits.jsx'
@@ -103,7 +103,7 @@ export default function ParkPage() {
           <section className="panel">
             <h2>{t('park.mapTitle')}</h2>
             <Suspense fallback={<div className="map-loading">{t('common.loading')}</div>}>
-              <MapView outline={park.geometry} bbox={park.bbox} height={380} label={t('park.mapLabel', { name: park.name })} />
+              <MapView stateCode={park.states[0]} outline={park.geometry} bbox={park.bbox} height={380} label={t('park.mapLabel', { name: park.name })} />
             </Suspense>
             <p className="attribution">{t('park.boundaryNote')}</p>
           </section>
@@ -133,6 +133,7 @@ export default function ParkPage() {
             <h2>{t('park.facts')}</h2>
             <dl>
               <div><dt>{t('park.type')}</dt><dd>{park.typeLabel}</dd></div>
+              {park.biome && <div><dt>{t('park.biome')}</dt><dd>{BIOME_ICONS[park.biome.name] || '◆'} {park.biome.name}{park.biome.ecoregion && park.biome.ecoregion !== park.biome.name ? <span className="muted small-block">{park.biome.ecoregion}{park.biome.region ? ` · ${park.biome.region}` : ''}</span> : null}</dd></div>}
               <div><dt>{t('park.manager')}</dt><dd>{park.manager}</dd></div>
               <div><dt>{t('park.area')}</dt><dd>{formatAcres(park.acres)}</dd></div>
               <div><dt>{t('park.counties')}</dt><dd>{park.counties.join(', ') || '—'}</dd></div>

@@ -6,6 +6,7 @@ export const PARK_TYPE_ORDER = [
   'national-wildlife-refuge',
   'national-forest',
   'state-park',
+  'national-marine-sanctuary',
 ]
 
 export const PARK_TYPE_COLORS = {
@@ -15,7 +16,25 @@ export const PARK_TYPE_COLORS = {
   'national-wildlife-refuge': '#b8752a',
   'national-forest': '#2f6b4f',
   'state-park': '#3d8a7a',
+  'national-marine-sanctuary': '#2a7fa8',
   other: '#6b766f',
+}
+
+export const BIOME_ICONS = {
+  'Tropical Wet Forests': '🌴',
+  'Eastern Temperate Forests': '🌳',
+  'Great Plains': '🌾',
+  'North American Deserts': '🌵',
+  'Mediterranean California': '🌿',
+  'Northwestern Forested Mountains': '🏔',
+  'Marine West Coast Forest': '🌲',
+  'Temperate Sierras': '⛰',
+  'Southern Semiarid Highlands': '🏜',
+  'Northern Forests': '🌲',
+  Taiga: '🌲',
+  Tundra: '❄',
+  'Hudson Plain': '🌾',
+  Marine: '🌊',
 }
 
 export function formatAcres(acres) {

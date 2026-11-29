@@ -4,6 +4,7 @@ import { SITE } from '../config.js'
 import { t } from '../i18n.js'
 import { SOURCES } from '../sources.js'
 import SearchBox from './SearchBox.jsx'
+import { useThemeChoice } from '../theme.js'
 
 export const ACTIVE_STATE = { slug: 'florida', name: 'Florida' }
 
@@ -72,6 +73,7 @@ export function usePageTitle(title) {
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { choice, next } = useThemeChoice()
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -102,6 +104,15 @@ export default function Layout() {
             </span>
           </Link>
           {pathname !== '/' && <SearchBox variant="header" />}
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={next}
+            title={t(`theme.${choice}`)}
+            aria-label={t(`theme.${choice}`)}
+          >
+            <span aria-hidden="true">{choice === 'dark' ? '☾' : choice === 'light' ? '☀' : '◐'}</span>
+          </button>
           <button
             type="button"
             className="menu-toggle"

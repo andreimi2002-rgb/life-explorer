@@ -6,8 +6,10 @@ import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import React, { useEffect, useRef } from 'react'
 import { PARK_TYPE_COLORS } from '../parks.js'
+import { useTheme } from '../theme.js'
+import { loadData } from '../data.js'
 
-const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+const STYLES = { light: 'https://tiles.openfreemap.org/styles/liberty', dark: 'https://tiles.openfreemap.org/styles/dark' }
 maplibregl.setWorkerUrl(workerUrl)
 
 const typeColor = ['match', ['get', 'type'], ...Object.entries(PARK_TYPE_COLORS).flat(), PARK_TYPE_COLORS.other]
@@ -22,7 +24,8 @@ function boundsOf(points) {
  * parks: [{ slug, name, type, typeLabel, center:[lon,lat] }] → clickable points.
  * outline: GeoJSON geometry of one park → filled area.
  */
-export default function MapView({ parks = [], outline = null, bbox = null, height = 460, onSelect, label }) {
+export default function MapView({ parks = [], outline = null, bbox = null, height = 460, onSelect, label, stateCode = '' }) {
+  const theme = useTheme()
   const container = useRef(null)
   const map = useRef(null)
   const latest = useRef({ parks, onSelect })
@@ -34,7 +37,7 @@ export default function MapView({ parks = [], outline = null, bbox = null, heigh
     const initialBox = bbox || (initialParks.length ? boundsOf(initialParks.map((park) => park.center)).toArray().flat() : null)
     const instance = new maplibregl.Map({
       container: container.current,
-      style: STYLE,
+      style: STYLES[theme] || STYLES.light,
       ...(initialBox
         ? { bounds: [[initialBox[0], initialBox[1]], [initialBox[2], initialBox[3]]], fitBoundsOptions: { padding: 40, maxZoom: 11 } }
         : { center: [-82.5, 28], zoom: 5.5 }),
@@ -48,6 +51,16 @@ export default function MapView({ parks = [], outline = null, bbox = null, heigh
     // so park data shows without waiting for every background tile.
     instance.on('style.load', () => {
       if (instance.getSource('parks')) return
+      // State borders: the current state clearly outlined, the others dimmed.
+      instance.addSource('us-states', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      const dim = theme === 'dark' ? '#0f1a15' : '#fbf8f0'
+      const line = theme === 'dark' ? '#8fd0a8' : '#1f4d3a'
+      instance.addLayer({ id: 'states-dim', type: 'fill', source: 'us-states', filter: ['!=', ['get', 'code'], stateCode || ''], paint: { 'fill-color': dim, 'fill-opacity': stateCode ? 0.5 : 0 } })
+      instance.addLayer({ id: 'states-lines', type: 'line', source: 'us-states', paint: { 'line-color': line, 'line-opacity': 0.35, 'line-width': 1 } })
+      instance.addLayer({ id: 'state-outline', type: 'line', source: 'us-states', filter: ['==', ['get', 'code'], stateCode || ''], paint: { 'line-color': line, 'line-width': 2.4, 'line-opacity': 0.9 } })
+      loadData('us-states.json')
+        .then((states) => instance.getSource('us-states')?.setData(states))
+        .catch(() => {}) // the map works without borders
       if (outline) {
         instance.addSource('park', { type: 'geojson', data: { type: 'Feature', geometry: outline, properties: {} } })
         instance.addLayer({ id: 'park-fill', type: 'fill', source: 'park', paint: { 'fill-color': '#1f4d3a', 'fill-opacity': 0.28 } })
@@ -88,7 +101,7 @@ export default function MapView({ parks = [], outline = null, bbox = null, heigh
     })
 
     return () => instance.remove()
-  }, [outline])
+  }, [outline, theme, stateCode])
 
   // Points follow the filters without re-creating the map.
   useEffect(() => {
@@ -111,7 +124,7 @@ export default function MapView({ parks = [], outline = null, bbox = null, heigh
     if (instance.getSource('parks')) update()
     else instance.once('parks-ready', update)
     return () => instance.off('parks-ready', update)
-  }, [parks, bbox, outline])
+  }, [parks, bbox, outline, theme])
 
   return <div className="map-view" ref={container} style={{ height }} role="region" aria-label={label} />
 }

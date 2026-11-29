@@ -23,10 +23,10 @@ Road Trip America integration.
 
 ## Next session (agreed 2026-11-29)
 
-**Part 1 — Florida complete**
+**Part 1 — Florida complete** — done 2026-11-29: 11 minor invertebrate groups (73 species; 1,640 in total), Florida Keys National Marine Sanctuary (1,215 species; 1,484 species now have a park), dark mode (auto + header toggle), biome on every park (EPA level I + level IV ecoregion, filter in park list), state borders on maps. Refinement for later: biome from several points per park, not only the centre (e.g. Everglades shows its coastal ecoregion).
 1. **Missing invertebrate groups:** flies and mosquitoes (Diptera); other arthropods (horseshoe crab, centipedes, millipedes, ticks); worms and leeches; sponges; comb jellies; lacewings and antlions; cockroaches and termites; mayflies, earwigs, sea squirts. Owner rule: **max 10 species per new group, or 5 where there is little data.** Then `npm run data:all`.
 2. **Marine protected areas:** add PAD-US marine units (Florida Keys National Marine Sanctuary, aquatic preserves) so offshore fish get a "where to see it".
-3. **"Where in the state" for species seen in no park:** a county map from GBIF, so every species has a place.
+3. ~~"Where in the state" by county~~ — dropped for now (owner, 2026-11-29); species seen in no park keep the "not yet recorded in a park" note.
 4. **Dark mode:** same palette, automatic (system setting) plus a toggle in the header.
 4b. **Biome label for every natural park** (e.g. subtropical wetland, pine flatwoods, coral reef & marine, coastal dunes, hardwood hammock): from EPA ecoregions intersected with the park boundary, plus a marine flag for mostly-water parks; badge on park cards and pages, and a filter in the park list.
 4c. **Clearer state borders on maps:** the state outline drawn from Census boundaries, neighbouring states dimmed.

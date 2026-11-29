@@ -16,7 +16,7 @@ const GBIF_RATE = { minIntervalMs: 250 }
 // fish, which carry no class in the GBIF backbone.) Results are later limited to atlas species.
 // Invertebrates: Arthropoda, Mollusca, Cnidaria, Echinodermata, queried separately so each
 // answer stays within the facet limit (and the vertebrate answers stay in the cache).
-const QUERY_SETS = [[44], [54, 52, 43, 50]]
+const QUERY_SETS = [[44], [54, 52, 43, 50, 42, 105, 51]]
 const MIN_PARK_OBSERVATIONS = 2
 const FIRST_YEAR = 2000
 

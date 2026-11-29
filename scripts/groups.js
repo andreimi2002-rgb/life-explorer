@@ -27,6 +27,19 @@ export const GROUPS = [
   { id: 'corals-anemones', label: 'Corals and sea anemones', kind: 'invertebrate', inaturalistTaxonIds: [47533], minObservations: 20, limit: 25 },
   { id: 'jellyfish', label: 'Jellyfish and relatives', kind: 'invertebrate', inaturalistTaxonIds: [48332, 48921], minObservations: 20, limit: 20 },
   { id: 'sea-stars-urchins', label: 'Sea stars and urchins', kind: 'invertebrate', inaturalistTaxonIds: [47549], minObservations: 20, limit: 20 },
+
+  // Minor groups (owner rule, 2026-11-29): at most 10 species, or 5 where few species qualify.
+  { id: 'flies-mosquitoes', label: 'Flies and mosquitoes', kind: 'invertebrate', inaturalistTaxonIds: [47822], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'horseshoe-crabs-myriapods', label: 'Horseshoe crabs, centipedes and millipedes', kind: 'invertebrate', inaturalistTaxonIds: [326110, 49556, 47735], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'ticks', label: 'Ticks', kind: 'invertebrate', inaturalistTaxonIds: [51672], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'worms-leeches', label: 'Worms and leeches', kind: 'invertebrate', inaturalistTaxonIds: [47491], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'sponges', label: 'Sponges', kind: 'invertebrate', inaturalistTaxonIds: [48824], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'comb-jellies', label: 'Comb jellies', kind: 'invertebrate', inaturalistTaxonIds: [51508], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'lacewings-antlions', label: 'Lacewings and antlions', kind: 'invertebrate', inaturalistTaxonIds: [48763], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'cockroaches-termites', label: 'Cockroaches and termites', kind: 'invertebrate', inaturalistTaxonIds: [81769], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'mayflies', label: 'Mayflies', kind: 'invertebrate', inaturalistTaxonIds: [48011], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'earwigs', label: 'Earwigs', kind: 'invertebrate', inaturalistTaxonIds: [47793], minObservations: 20, limit: 10, sparseLimit: 5 },
+  { id: 'sea-squirts', label: 'Sea squirts', kind: 'invertebrate', inaturalistTaxonIds: [47811], minObservations: 20, limit: 10, sparseLimit: 5 },
 ]
 
 export const KINDS = [

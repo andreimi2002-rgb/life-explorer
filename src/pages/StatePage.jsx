@@ -80,7 +80,7 @@ function StateParks({ state }) {
         ))}
       </div>
       <Suspense fallback={<div className="map-loading">{t('common.loading')}</div>}>
-        <MapView parks={parks} height={460} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
+        <MapView stateCode={state.code} parks={parks} height={460} label={t('parks.mapLabel', { state: state.name })} onSelect={(slug) => navigate(`/parks/${slug}`)} />
       </Suspense>
       <div className="section-head">
         <h2>{t('state.featured')}</h2>

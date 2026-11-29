@@ -132,6 +132,14 @@
     {
       "taxon": "Diadema antillarum",
       "reason": "Long spines break off in the skin."
+    },
+    {
+      "taxon": "Ixodida",
+      "reason": "Can transmit diseases; check for ticks after walks."
+    },
+    {
+      "taxon": "Culicidae",
+      "reason": "Bites can transmit diseases (e.g. West Nile virus)."
     }
   ]
 }

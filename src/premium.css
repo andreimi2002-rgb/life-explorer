@@ -183,3 +183,7 @@ main > * { animation: page-in 0.45s var(--ease) both; }
 .random-button:disabled { opacity: 0.6; cursor: progress; }
 .header-actions { margin-top: 18px; }
 @media (max-width: 760px) { .otd-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Biome tag ---------- */
+.biome-tag { margin: 2px 0; font-size: 13px; font-weight: 600; color: var(--ocean); }
+.small-block { display: block; font-size: 13px; margin-top: 2px; }

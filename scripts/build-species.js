@@ -291,7 +291,8 @@ export async function buildSpecies({ stateId, groupId = '', refresh = false }) {
   // Caps for very large groups: keep the most prominent species only.
   for (const group of groups.filter((item) => item.limit)) {
     const members = species.filter((item) => item.group === group.id).sort((a, b) => b.prominence - a.prominence)
-    for (const extra of members.slice(group.limit)) {
+    const cap = group.sparseLimit && members.length < group.limit ? group.sparseLimit : group.limit
+    for (const extra of members.slice(cap)) {
       species.splice(species.indexOf(extra), 1)
       report.overLimit += 1
     }

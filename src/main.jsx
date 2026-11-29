@@ -16,6 +16,10 @@ import './components.css'
 import './species.css'
 import './links.css'
 import './premium.css'
+import './dark.css'
+import { applyTheme } from './theme.js'
+
+applyTheme()
 
 function App() {
   return (

@@ -30,6 +30,7 @@ export const PARK_TYPES = {
   'national-wildlife-refuge': 'National Wildlife Refuge',
   'national-forest': 'National Forest',
   'state-park': 'State Park',
+  'national-marine-sanctuary': 'National Marine Sanctuary',
   other: 'Protected area',
 }
 
@@ -40,6 +41,7 @@ export function parkType({ Des_Tp: designation, Mang_Name: manager, Unit_Nm: nam
   if (designation === 'NWR') return 'national-wildlife-refuge'
   if (designation === 'NF') return 'national-forest'
   if (manager === 'SPR') return 'state-park'
+  if (designation === 'NMS') return 'national-marine-sanctuary'
   return 'other'
 }
 
@@ -48,6 +50,7 @@ const MANAGERS = {
   FWS: 'U.S. Fish and Wildlife Service',
   USFS: 'U.S. Forest Service',
   SPR: 'State park agency',
+  NOAA: 'NOAA Office of National Marine Sanctuaries',
 }
 
 const ACCESS = { OA: 'open', RA: 'restricted', XA: 'closed', UK: 'unknown' }
@@ -261,6 +264,63 @@ async function articlePhoto(title, parkName, refresh) {
   return files.map((file) => photos.get(file)).find(Boolean) || null
 }
 
+const NMS = 'https://coast.noaa.gov/arcgis/rest/services/Hosted/NationalMarineSanctuaries/FeatureServer/0/query'
+const EPA_L4 = 'https://geodata.epa.gov/arcgis/rest/services/ORD/USEPA_Ecoregions_Level_III_and_IV/MapServer/7/query'
+const MARINE_BIOME = { name: 'Marine', ecoregion: 'Ocean and coastal waters', region: '', source: 'Location at sea' }
+
+const titleCase = (value = '') => value.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase()).replace(/\b(And|Of|The)\b/g, (w) => w.toLowerCase())
+
+/** National Marine Sanctuaries (NOAA) whose waters lie within ~50 km of this state's counties. */
+async function fetchMarineSanctuaries(state, counties, refresh) {
+  const url = new URL(NMS)
+  url.search = new URLSearchParams({
+    where: '1=1', outFields: 'sitename,unitname,siteurl', returnGeometry: 'true', outSR: '4326',
+    maxAllowableOffset: '0.003', geometryPrecision: '5', f: 'geojson',
+  })
+  const data = await getJson(url, { group: 'noaa', refresh })
+  const countyPoints = counties.flatMap((county) => samplePoints(county.geometry, 200))
+  const nearState = (geometry) => {
+    const point = labelPoint(geometry)
+    return point && countyPoints.some((item) => distanceKm(point, item) < 50)
+  }
+  return (data.features || [])
+    .filter((feature) => feature.geometry && nearState(feature.geometry))
+    .map((feature) => ({
+      type: 'Feature',
+      geometry: feature.geometry,
+      properties: {
+        Unit_Nm: feature.properties.sitename, Des_Tp: 'NMS', Mang_Name: 'NOAA', Loc_Mang: 'NOAA',
+        GIS_Acres: areaAcres(feature.geometry), Pub_Access: 'OA', officialUrl: feature.properties.siteurl,
+      },
+    }))
+}
+
+function areaAcres(geometry) {
+  let km2 = 0
+  for (const polygon of geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates) {
+    const ring = polygon[0] || []
+    let area = 0
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) area += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]
+    const lat = (ring[0]?.[1] || 0) * Math.PI / 180
+    km2 += Math.abs(area / 2) * 111.32 * 111.32 * Math.cos(lat)
+  }
+  return Math.round(km2 * 247.105)
+}
+
+/** EPA ecoregion at the park's centre: level I as the biome, level IV as the local ecoregion. */
+async function biomeFor(point, refresh) {
+  if (!point) return null
+  const url = new URL(EPA_L4)
+  url.search = new URLSearchParams({
+    geometry: `${point[0]},${point[1]}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+    outFields: 'US_L4NAME,US_L3NAME,NA_L1NAME', returnGeometry: 'false', f: 'json',
+  })
+  const data = await getJson(url, { group: 'epa', refresh })
+  const item = data.features?.[0]?.attributes
+  if (!item) return MARINE_BIOME
+  return { name: titleCase(item.NA_L1NAME), ecoregion: item.US_L4NAME, region: item.US_L3NAME, source: 'U.S. EPA ecoregions (levels I and IV)' }
+}
+
 // Parks without public interest for wildlife watching are left out (reported, not silently dropped).
 export function exclusionReason({ name, acres, hasWikipedia, isNps }) {
   if (/\bmuseum\b/i.test(name)) return 'museum'
@@ -277,9 +337,10 @@ export async function buildParks({ stateId, refresh = false }) {
   const exclude = new Set(curation.exclude || [])
 
   console.log(`PAD-US: ${state.name}…`)
-  const features = await fetchPadus(state, refresh)
-  console.log(`  ${features.length} units`)
   const counties = await fetchCounties(state, refresh)
+  const features = await fetchPadus(state, refresh)
+  features.push(...await fetchMarineSanctuaries(state, counties, refresh))
+  console.log(`  ${features.length} units`)
   console.log(`Census: ${counties.length} counties`)
   const npsParks = await fetchNpsParks(state, process.env.NPS_API_KEY, refresh)
   console.log(`NPS: ${npsParks.length} units`)
@@ -393,13 +454,14 @@ export async function buildParks({ stateId, refresh = false }) {
       states: [state.code],
       manager: MANAGERS[managerCode] || main.properties.Loc_Mang || managerCode,
       counties: countiesFor(geometry, counties),
+      biome: type === 'national-marine-sanctuary' ? MARINE_BIOME : await biomeFor(center, refresh),
       center,
       bbox: bbox(geometry),
       acres,
       access,
       description,
       wikipedia,
-      officialUrl: nps?.url || facts.website || '',
+      officialUrl: nps?.url || main.properties.officialUrl || facts.website || '',
       nps: nps ? npsDetails(nps) : null,
       photos: photos.slice(0, 5),
       geometry,
@@ -419,8 +481,8 @@ export async function buildParks({ stateId, refresh = false }) {
 
   const summaryList = parks
     .sort((a, b) => TYPE_RANK[a.type] - TYPE_RANK[b.type] || b.acres - a.acres)
-    .map(({ id, slug, name, type, typeLabel, counties: parkCounties, center, acres, access, photos, nps, description }) => ({
-      id, slug, name, type, typeLabel, counties: parkCounties, center, acres, access,
+    .map(({ id, slug, name, type, typeLabel, counties: parkCounties, center, acres, access, photos, nps, description, biome }) => ({
+      id, slug, name, type, typeLabel, counties: parkCounties, center, acres, access, biome,
       thumb: photos[0] ? { url: photos[0].url, attribution: photos[0].attribution, license: photos[0].license } : null,
       activities: nps?.activities || [],
       hasDescription: Boolean(description),
