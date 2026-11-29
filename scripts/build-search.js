@@ -20,15 +20,24 @@ for (const state of active) {
   let summary
   try { summary = JSON.parse(await readFile(file, 'utf8')) } catch { continue }
   for (const item of summary.species) {
-    let isNew = false
-    if (latest && state.code === latest.code) {
-      const record = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'species', `${item.slug}.json`), 'utf8'))
-      isNew = Object.keys(record.states).length === 1
-    }
+    const record = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'species', `${item.slug}.json`), 'utf8'))
+    item.states = Object.keys(record.states).sort() // every state where it is in the atlas, for the cards
+    const isNew = Boolean(latest && state.code === latest.code && item.states.length === 1)
     if (isNew) { item.isNew = true; newCount += 1 } else delete item.isNew
   }
   summary.newIn = latest && state.code === latest.code ? latest.code : undefined
   await writeJson(path.relative(ROOT, file), summary)
+  const parksFile = path.join(ROOT, 'public', 'data', 'states', state.code.toLowerCase(), 'parks.json')
+  try {
+    const parksSummary = JSON.parse(await readFile(parksFile, 'utf8'))
+    for (const park of parksSummary.parks) {
+      const detail = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'parks', `${park.slug}.json`), 'utf8'))
+      park.states = [...(detail.states || [state.code])].sort()
+    }
+    await writeJson(path.relative(ROOT, parksFile), parksSummary)
+  } catch {
+    // no parks for this state
+  }
 }
 console.log(latest ? `New in ${latest.name}: ${newCount} species` : 'New: none (only one state)')
 

@@ -42,9 +42,9 @@ function mergeSpecies(results, codes) {
     for (const item of data.species || []) {
       const seen = bySlug.get(item.slug)
       if (!seen) {
-        bySlug.set(item.slug, { ...item, stateCodes: [codes[i]] })
+        bySlug.set(item.slug, { ...item, stateCodes: item.states || [codes[i]] })
       } else {
-        seen.stateCodes.push(codes[i])
+        if (!item.states) seen.stateCodes.push(codes[i])
         seen.observations = (seen.observations || 0) + (item.observations || 0)
         seen.parkCount = (seen.parkCount || 0) + (item.parkCount || 0)
         seen.prominence = Math.max(seen.prominence || 0, item.prominence || 0)
@@ -61,8 +61,8 @@ function mergeParks(results, codes) {
   results.forEach((data, i) => {
     for (const park of data.parks || []) {
       const seen = bySlug.get(park.slug)
-      if (!seen) bySlug.set(park.slug, { ...park, stateCodes: [codes[i]] })
-      else seen.stateCodes.push(codes[i])
+      if (!seen) bySlug.set(park.slug, { ...park, stateCodes: park.states || [codes[i]] })
+      else if (!park.states) seen.stateCodes.push(codes[i])
     }
   })
   return { parks: [...bySlug.values()], generatedAt: results.map((data) => data.generatedAt).sort().at(-1) }
